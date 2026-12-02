@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 460" width="1200" height="460" role="img" aria-labelledby="t d">
+  <title id="t">How OmniHTML works</title>
+  <desc id="d">The HTML file is parsed into a source map with byte offsets for every element. The page runs as itself in a sandboxed frame, where a small script marks each element. You click and edit; each edit is a typed operation, written back to the file as one splice at the element's own bytes, so everything else stays byte for byte.</desc>
+  <defs>
+    <pattern id="dots" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.2" fill="#ffffff" fill-opacity="0.05"/>
+    </pattern>
+    <marker id="head" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#5b6270"/>
+    </marker>
+    <marker id="headHot" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#E44D26"/>
+    </marker>
+    <filter id="soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4"/></filter>
+    <style>
+      text { font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+      .mono { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+      .card { fill: #16181d; stroke: #2a2e36; stroke-width: 1.5; }
+      .step { fill: #E44D26; font-size: 12px; font-weight: 700; letter-spacing: .08em; }
+      .name { fill: #f2f2f2; font-size: 19px; font-weight: 650; }
+      .sub { fill: #8b929e; font-size: 13.5px; }
+      .wire { fill: none; stroke: #5b6270; stroke-width: 2; }
+      .hot { fill: none; stroke: #E44D26; stroke-width: 2.5; }
+      .label { fill: #8b929e; font-size: 12.5px; }
+      .hotlabel { fill: #E44D26; font-size: 13px; font-weight: 600; }
+    </style>
+  </defs>
+
+  <rect width="1200" height="460" rx="20" fill="#0d0f13"/>
+  <rect width="1200" height="460" rx="20" fill="url(#dots)"/>
+
+  <!-- A spark goes round the loop, under the cards. -->
+  <g>
+    <circle r="9" fill="#E44D26" opacity=".45" filter="url(#soft)">
+      <animateMotion dur="7s" repeatCount="indefinite" path="M280,128 H1030 V343 H160 V128 Z"/>
+    </circle>
+    <circle r="4" fill="#ff8a65">
+      <animateMotion dur="7s" repeatCount="indefinite" path="M280,128 H1030 V343 H160 V128 Z"/>
+    </circle>
+  </g>
+
+  <!-- Wires -->
+  <path class="wire" d="M282,128 H326" marker-end="url(#head)"/>
+  <path class="wire" d="M572,128 H616" marker-end="url(#head)"/>
+  <path class="wire" d="M862,128 H906" marker-end="url(#head)"/>
+  <path class="wire" d="M1030,190 V284" marker-end="url(#head)"/>
+  <path class="hot" d="M908,343 H794" marker-end="url(#headHot)"/>
+  <path class="hot" d="M468,343 H160 V194" marker-end="url(#headHot)"/>
+
+  <text class="label" x="304" y="114" text-anchor="middle">parse</text>
+  <text class="label" x="594" y="114" text-anchor="middle">render</text>
+  <text class="label" x="884" y="114" text-anchor="middle">pick</text>
+  <text class="label" x="1044" y="242">edit</text>
+  <text class="hotlabel" x="316" y="333" text-anchor="middle">written back to the file</text>
+
+  <!-- 1 -->
+  <rect class="card" x="40" y="66" width="240" height="124" rx="14" stroke="#E44D26" stroke-opacity=".7"/>
+  <text class="step" x="62" y="96">01 · THE FILE</text>
+  <text class="name mono" x="62" y="126">your-page.html</text>
+  <text class="sub" x="62" y="152">the agent's HTML,</text>
+  <text class="sub" x="62" y="171">kept as text</text>
+
+  <!-- 2 -->
+  <rect class="card" x="330" y="66" width="240" height="124" rx="14"/>
+  <text class="step" x="352" y="96">02 · SOURCE MAP</text>
+  <text class="name" x="352" y="126">Every element, located</text>
+  <text class="sub" x="352" y="152">parse5 with byte offsets</text>
+  <text class="sub" x="352" y="171">for each tag and attribute</text>
+
+  <!-- 3 -->
+  <rect class="card" x="620" y="66" width="240" height="124" rx="14"/>
+  <text class="step" x="642" y="96">03 · SANDBOXED FRAME</text>
+  <text class="name" x="642" y="126">The page runs as itself</text>
+  <text class="sub" x="642" y="152">its own CSS and scripts; a</text>
+  <text class="sub" x="642" y="171">small script marks elements</text>
+
+  <!-- 4 -->
+  <rect class="card" x="910" y="66" width="240" height="124" rx="14"/>
+  <text class="step" x="932" y="96">04 · YOU</text>
+  <text class="name" x="932" y="126">Click and edit</text>
+  <text class="sub" x="932" y="152">type, restyle, move,</text>
+  <text class="sub" x="932" y="171">resize, leave notes</text>
+
+  <!-- 5 -->
+  <rect class="card" x="910" y="288" width="240" height="122" rx="14"/>
+  <text class="step" x="932" y="318">05 · OPERATION</text>
+  <text class="name" x="932" y="346">A typed edit</text>
+  <text class="sub" x="932" y="373">set text, style, move, wrap…</text>
+  <text class="sub" x="932" y="392" fill-opacity=".8">each one can be undone</text>
+
+  <!-- 6 -->
+  <rect class="card" x="472" y="288" width="320" height="122" rx="14" stroke="#E44D26" stroke-opacity=".7"/>
+  <text class="step" x="494" y="318">06 · SPLICE</text>
+  <text class="name" x="494" y="346">One splice, at its own bytes</text>
+  <text class="sub" x="494" y="373">never a re-serialized document:</text>
+  <text class="sub" x="494" y="392">the rest stays byte for byte</text>
+
+  <text class="label" x="600" y="444" text-anchor="middle" fill-opacity=".85">A round-trip test suite checks that untouched bytes stay identical.</text>
+</svg>

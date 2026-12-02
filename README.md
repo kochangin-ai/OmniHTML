@@ -208,12 +208,9 @@ what you need into your chat yourself.
 
 ## How it works
 
-```
- your-page.html ──parse──▶ source map ──▶ the page, in a sandboxed frame ──▶ you click and edit
-       ▲                     (parse5,                (a small script marks          │
-       │                   byte offsets)              each element)                 │
-       └──────────── one splice at the element's own bytes ◀──── an edit operation ◀┘
-```
+<p align="center">
+  <img src=".github/assets/how-it-works.svg" width="100%" alt="The HTML file is parsed into a source map with byte offsets. The page runs as itself in a sandboxed frame, where a small script marks each element. You click and edit; each edit is a typed operation, written back to the file as one splice at the element's own bytes, so everything else stays byte for byte.">
+</p>
 
 - **Byte-exact round trip.** The server parses the file with location info and keeps it as text. Each
   edit becomes a splice at the exact bytes of the element it touches, never a re-serialization of the
