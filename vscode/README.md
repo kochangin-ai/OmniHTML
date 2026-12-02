@@ -44,29 +44,53 @@ default editor for `.html`. **Show Code** in its title bar brings the code up be
 
 - **Your theme.** The editor wears your VS Code color theme, light, dark or high contrast, and
   changes with it. The page you edit keeps its own colors.
-- **Picking is selecting.** What you pick on the page is marked in the code, and putting the cursor
-  in the code picks the element it is in. **HTML** and **CSS** in the top bar choose what of it the
-  code shows: its markup, every CSS rule it is drawn with (its `@keyframes` too), or both.
 - **Always in the file.** Edits are written to the file a moment after you make them, so the code
   editor, Git and the agent always see the file as it is. History in the editor undoes them step
   by step.
 
+### Picking is selecting
+
+![Selecting a heading and then a card scrolls the code to their lines and marks them. CSS shows the rule that styles the card. A click on a line of code selects that element on the page.](https://raw.githubusercontent.com/kochangin-ai/OmniHTML/main/.github/assets/code.gif)
+
+What you pick on the page is marked in the code, and putting the cursor in the code picks the
+element it is in. **HTML** and **CSS** in the top bar choose what of it the code shows: its markup,
+every CSS rule it is drawn with (its `@keyframes` too), or both.
+
 ## Edit it like a slide
+
+### Type on the page
 
 ![A heading is clicked, then double-clicked and retyped on the page, and the change is saved to the file.](https://raw.githubusercontent.com/kochangin-ai/OmniHTML/main/.github/assets/edit.gif)
 
-- **Type on the page.** Click to select, double-click to type. The bar over the selection does bold,
-  italic, links, moving, duplicating and grouping.
-- **Design without writing CSS.** Sliders and swatches for text, fill, padding, corners, border,
-  shadow, size and layout, starting from the colors the page already uses.
-- **Every screen width.** Preview at phone, tablet and desktop widths. A change at a width the page
-  has its own `@media` rules for applies only there.
-- **Motion.** Change the page's own animations for one element, or add presets like Fade, Slide and
-  Pulse, played as the page opens or as it scrolls into view.
-- **Add and arrange.** Headings, images, buttons, tables, charts, number cards and timelines; drag,
-  resize, rotate, group.
+Click to select, double-click to type. The bar over the selection does bold, italic, links,
+moving, duplicating and grouping.
+
+### Design without writing CSS
 
 ![A number card is selected; its background, corners, shadow and padding change live from the design panel.](https://raw.githubusercontent.com/kochangin-ai/OmniHTML/main/.github/assets/design.gif)
+
+Sliders and swatches for text, fill, padding, corners, border, shadow, size and layout, starting
+from the colors the page already uses.
+
+### Every screen width
+
+![The page is shown at a phone's width and reflows. The heading is made smaller there; the panel says the change applies at 600px and narrower. Back at full width the heading is as it was.](https://raw.githubusercontent.com/kochangin-ai/OmniHTML/main/.github/assets/responsive.gif)
+
+Preview at phone, tablet and desktop widths, or any width you type. A change at a width the page
+has its own `@media` rules for applies only there, and **Fluid** sizes text from a phone to a
+desktop with one `clamp()`.
+
+### Motion
+
+![Animation preset tiles play their motion on hover. Slide is picked for a row of cards, set to play on the children one after another, and played again.](https://raw.githubusercontent.com/kochangin-ai/OmniHTML/main/.github/assets/animation.gif)
+
+Change the page's own animations for one element, or add presets like Fade, Slide and Pulse,
+played as the page opens or as it scrolls into view, or on its children one after another.
+
+### And more
+
+Add headings, images, buttons, tables, charts, number cards and timelines; drag, resize, rotate,
+group; copy a style from one element onto another.
 
 Using Cursor, Windsurf or VSCodium? Each release's `.vsix` is on
 [GitHub Releases](https://github.com/kochangin-ai/OmniHTML/releases): install it with **Extensions:
