@@ -1,0 +1,7 @@
+# Only what runs: the bundle, the editor it serves, its icons, and the docs.
+src/**
+build.mts
+tsconfig*.json
+node_modules/**
+dist/**/*.map
+*.vsix

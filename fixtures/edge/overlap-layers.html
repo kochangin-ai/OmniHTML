@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Overlap, stacking and layout traps</title>
+<style>
+  body { margin: 0; font: 15px/1.5 system-ui, sans-serif; background: #f2f1eb; }
+  header { position: sticky; top: 0; z-index: 10; background: #0a0a0a; color: #fff; padding: 12px 20px; }
+  .stage { position: relative; height: 320px; margin: 24px; }
+  .card { position: absolute; width: 220px; padding: 16px; border-radius: 10px; box-shadow: 0 6px 20px #0002; }
+  .a { left: 0; top: 0; background: #fff; z-index: 1; }
+  .b { left: 120px; top: 60px; background: #E44D26; color: #fff; z-index: 3; transform: rotate(-6deg); }
+  .c { left: 240px; top: 20px; background: #1b1b1b; color: #fff; z-index: 2; transform: scale(1.1) skewX(-4deg); }
+  .ghost { position: absolute; inset: 0; background: linear-gradient(90deg, transparent, #fff8); pointer-events: none; z-index: 5; }
+  .badge::before { content: "NEW · "; font-weight: 700; color: #E44D26; }
+  .badge::after { content: attr(data-suffix); opacity: .6; }
+  .row { display: flex; flex-direction: row-reverse; gap: 8px; margin: 24px; }
+  .row > div { padding: 10px 14px; background: #fff; border: 1px solid #ccc; }
+  .row .first { order: 3; } .row .last { order: -1; }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); grid-auto-flow: dense; gap: 8px; margin: 24px; }
+  .grid .wide { grid-column: span 2; grid-row: 2; }
+  .scroller { height: 120px; overflow: auto; margin: 24px; border: 1px solid #ccc; }
+  .scroller p { margin: 8px 12px; }
+  .zero { width: 0; height: 0; overflow: hidden; }
+  .offscreen { position: absolute; left: -9999px; }
+  .clip { clip-path: circle(30%); background: #E44D26; color: #fff; width: 160px; height: 160px; margin: 24px; display: grid; place-items: center; }
+</style>
+</head>
+<body>
+<header>Sticky header over everything</header>
+
+<div class="stage">
+  <div class="card a"><h3>Bottom card</h3><p>Partly covered by two others.</p></div>
+  <div class="card b"><h3>Rotated top card</h3><p>Click target is rotated.</p></div>
+  <div class="card c"><h3>Scaled + skewed</h3><p>Middle of the stack.</p></div>
+  <div class="ghost"></div>
+</div>
+
+<p class="badge" data-suffix=" (generated)">Text with generated content on both sides</p>
+
+<div class="row">
+  <div class="first">Source 1 (shown last)</div>
+  <div>Source 2</div>
+  <div class="last">Source 3 (shown first)</div>
+</div>
+
+<div class="grid">
+  <div>Cell 1</div><div class="wide">Wide cell placed on row 2</div><div>Cell 3</div><div>Cell 4</div>
+</div>
+
+<div class="scroller">
+  <p>Scrollable line 1</p><p>Scrollable line 2</p><p>Scrollable line 3</p><p>Scrollable line 4</p>
+  <p>Scrollable line 5</p><p>Scrollable line 6</p><p id="deep">Only visible after scrolling</p>
+</div>
+
+<div class="zero">Zero-size box with text</div>
+<div class="offscreen">Off-screen text for screen readers</div>
+<div class="clip">Clipped circle</div>
+</body>
+</html>

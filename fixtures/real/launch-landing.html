@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ORBIT 01 — 새로운 소리의 궤도</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,600;0,9..144,900;1,9..144,400&family=Noto+Sans+KR:wght@300;400;700&family=Noto+Serif+KR:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #f3eee4;
+    --ink: #161412;
+    --muted: #6d665c;
+    --accent: #e0441b;
+    --line: rgba(22,20,18,.18);
+    --serif: "Fraunces", "Noto Serif KR", serif;
+    --serif-kr: "Noto Serif KR", serif;
+    --sans: "Noto Sans KR", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-weight: 400;
+    line-height: 1.7;
+    overflow-x: hidden;
+  }
+  img { display: block; max-width: 100%; }
+  a { color: inherit; text-decoration: none; }
+
+  /* 종이 질감 */
+  body::before {
+    content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 999;
+    opacity: .08; mix-blend-mode: multiply;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  /* ───────── 고정 상단 메뉴 ───────── */
+  .nav {
+    position: sticky; top: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 22px clamp(16px, 4vw, 56px);
+    background: transparent;
+    border-bottom: 1px solid transparent;
+    transition: padding .35s ease, background .35s ease, border-color .35s ease, backdrop-filter .35s;
+  }
+  .nav.scrolled {
+    padding-top: 12px; padding-bottom: 12px;
+    background: rgba(243,238,228,.86);
+    backdrop-filter: blur(10px);
+    border-bottom-color: var(--line);
+  }
+  .logo { font-family: var(--serif); font-weight: 900; font-size: 1.5rem; letter-spacing: -.02em; }
+  .logo span { color: var(--accent); }
+  .nav ul { display: flex; gap: clamp(14px, 2.6vw, 36px); list-style: none; font-size: .82rem; letter-spacing: .14em; text-transform: uppercase; }
+  .nav ul a { position: relative; padding: 4px 0; }
+  .nav ul a::after {
+    content: ""; position: absolute; left: 0; bottom: 0; height: 1px; width: 100%;
+    background: currentColor; transform: scaleX(0); transform-origin: right;
+    transition: transform .4s cubic-bezier(.7,0,.2,1);
+  }
+  .nav ul a:hover::after { transform: scaleX(1); transform-origin: left; }
+  .nav .cta {
+    font-size: .8rem; letter-spacing: .1em; padding: 10px 18px;
+    border: 1px solid var(--ink); border-radius: 999px;
+    transition: background .3s, color .3s;
+  }
+  .nav .cta:hover { background: var(--ink); color: var(--paper); }
+  .issue-bar {
+    display: flex; justify-content: space-between; gap: 12px;
+    padding: 8px clamp(16px, 4vw, 56px);
+    font-size: .7rem; letter-spacing: .2em; text-transform: uppercase;
+    border-bottom: 1px solid var(--line); color: var(--muted);
+  }
+
+  /* ───────── 히어로: 이미지 + 겹치는 글자 ───────── */
+  .hero {
+    position: relative;
+    min-height: calc(100vh - 80px);
+    padding: clamp(24px, 4vw, 56px) clamp(16px, 4vw, 56px) 80px;
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    align-items: center;
+  }
+  .hero-img {
+    grid-column: 5 / 11; grid-row: 1;
+    position: relative; z-index: 1;
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+    transition: transform .2s ease-out;
+    will-change: transform;
+  }
+  .hero-img img { width: 100%; height: 100%; object-fit: cover; transform: scale(1.08); transition: transform 1.2s cubic-bezier(.2,.7,.2,1); }
+  .hero-img:hover img { transform: scale(1.14); }
+  .hero-title {
+    grid-column: 1 / 13; grid-row: 1;
+    position: relative; z-index: 2;
+    font-family: var(--serif);
+    font-weight: 900;
+    font-size: clamp(5rem, 19vw, 17rem);
+    line-height: .82;
+    letter-spacing: -.05em;
+    pointer-events: none;
+    mix-blend-mode: difference;
+    color: #f3eee4;
+  }
+  .hero-title .l1 { display: block; }
+  .hero-title .l2 { display: block; padding-left: 28%; font-style: italic; font-weight: 300; }
+  .hero-title .num { color: var(--accent); mix-blend-mode: normal; }
+  .hero-side {
+    position: absolute; left: clamp(16px, 4vw, 56px); bottom: 60px; z-index: 3;
+    max-width: 300px;
+  }
+  .hero-side .kicker { font-size: .72rem; letter-spacing: .24em; text-transform: uppercase; color: var(--accent); margin-bottom: 12px; }
+  .hero-side p { font-family: var(--serif-kr); font-size: 1.05rem; line-height: 1.75; }
+  .hero-meta {
+    position: absolute; right: clamp(16px, 4vw, 56px); top: 40px; z-index: 3;
+    writing-mode: vertical-rl; font-size: .72rem; letter-spacing: .3em; text-transform: uppercase; color: var(--muted);
+  }
+  .badge {
+    position: absolute; z-index: 4; right: 14%; bottom: 14%;
+    width: 128px; height: 128px; border-radius: 50%;
+    background: var(--accent); color: var(--paper);
+    display: grid; place-items: center; text-align: center;
+    font-family: var(--serif); font-size: .95rem; line-height: 1.1;
+    animation: spin 18s linear infinite;
+    transition: transform .3s;
+  }
+  .badge:hover { animation-play-state: paused; transform: scale(1.1); }
+  .badge b { display: block; font-size: 2rem; font-weight: 900; }
+  @keyframes spin { to { rotate: 360deg; } }
+
+  /* ───────── 마퀴 띠 ───────── */
+  .marquee { overflow: hidden; border-block: 1px solid var(--ink); background: var(--ink); color: var(--paper); }
+  .marquee-track {
+    display: flex; width: max-content; gap: 48px; padding: 14px 0;
+    font-family: var(--serif); font-size: clamp(1.4rem, 3vw, 2.2rem); font-style: italic;
+    animation: marquee 28s linear infinite;
+  }
+  .marquee-track span::after { content: "✦"; margin-left: 48px; color: var(--accent); font-style: normal; }
+  .marquee:hover .marquee-track { animation-play-state: paused; }
+  @keyframes marquee { to { transform: translateX(-50%); } }
+
+  /* ───────── 공통 섹션 ───────── */
+  section { padding: clamp(80px, 10vw, 140px) clamp(16px, 4vw, 56px); }
+  .sec-head { display: grid; grid-template-columns: 1fr 2fr; gap: 32px; align-items: end; margin-bottom: 64px; border-top: 1px solid var(--ink); padding-top: 20px; }
+  .sec-no { font-family: var(--serif); font-size: .9rem; letter-spacing: .2em; color: var(--muted); }
+  .sec-head h2 { font-family: var(--serif-kr); font-weight: 900; font-size: clamp(2rem, 5vw, 4rem); line-height: 1.15; letter-spacing: -.03em; }
+  .sec-head h2 em { font-family: var(--serif); font-weight: 300; color: var(--accent); }
+
+  /* 에디토리얼 본문 */
+  .editorial { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 40px; }
+  .editorial .lead { grid-column: span 1; font-family: var(--serif-kr); font-size: 1.3rem; line-height: 1.7; }
+  .editorial .lead::first-letter {
+    float: left; font-family: var(--serif); font-weight: 900; font-size: 5.2rem; line-height: .8;
+    padding: 8px 10px 0 0; color: var(--accent);
+  }
+  .editorial p { color: #3b3631; font-size: .95rem; }
+  .pull {
+    grid-column: 1 / -1; margin-top: 40px;
+    font-family: var(--serif); font-style: italic; font-weight: 300;
+    font-size: clamp(1.8rem, 4vw, 3.2rem); line-height: 1.2; text-align: center;
+    padding: 40px 0; border-block: 1px solid var(--line);
+  }
+
+  /* ───────── 비스듬히 겹쳐 쌓인 카드 ───────── */
+  .stack-sec { background: #e8e0d1; }
+  .stack {
+    position: relative;
+    display: flex; justify-content: center; align-items: center;
+    min-height: 560px;
+    perspective: 1200px;
+  }
+  .card {
+    position: relative;
+    width: min(300px, 72vw);
+    background: var(--paper);
+    padding: 14px 14px 22px;
+    box-shadow: 0 18px 40px -18px rgba(0,0,0,.45);
+    margin-left: -70px;
+    transform: rotate(var(--r)) translateY(var(--y, 0));
+    transition: transform .6s cubic-bezier(.2,.8,.2,1), box-shadow .6s, z-index 0s .1s;
+    cursor: pointer;
+  }
+  .card:first-child { margin-left: 0; }
+  .card:nth-child(1) { --r: -9deg; --y: 20px; z-index: 1; }
+  .card:nth-child(2) { --r: 5deg;  --y: -24px; z-index: 2; }
+  .card:nth-child(3) { --r: -3deg; --y: 30px; z-index: 3; }
+  .card:nth-child(4) { --r: 8deg;  --y: -10px; z-index: 4; }
+  .card:hover {
+    transform: rotate(0deg) translateY(-40px) scale(1.06);
+    box-shadow: 0 40px 70px -24px rgba(0,0,0,.55);
+    z-index: 10; transition-delay: 0s;
+  }
+  .stack:hover .card:not(:hover) { filter: saturate(.6) brightness(.96); }
+  .card img { width: 100%; aspect-ratio: 1 / 1; object-fit: cover; }
+  .card .tag { font-size: .65rem; letter-spacing: .22em; text-transform: uppercase; color: var(--accent); margin-top: 14px; }
+  .card h3 { font-family: var(--serif-kr); font-size: 1.25rem; margin: 4px 0 6px; }
+  .card p { font-size: .85rem; color: var(--muted); line-height: 1.6; }
+  .card .pin {
+    position: absolute; top: -10px; left: 50%; width: 70px; height: 22px; translate: -50% 0;
+    background: rgba(224,68,27,.75); rotate: -3deg;
+  }
+
+  /* ───────── 스펙 ───────── */
+  .specs { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--ink); }
+  .spec { padding: 28px 20px 28px 0; border-right: 1px solid var(--line); transition: background .4s, padding .4s; }
+  .spec:last-child { border-right: 0; }
+  .spec:hover { background: var(--ink); color: var(--paper); padding-left: 20px; }
+  .spec .v { font-family: var(--serif); font-weight: 900; font-size: clamp(2.4rem, 5vw, 4rem); line-height: 1; }
+  .spec .v small { font-size: .4em; font-weight: 400; }
+  .spec .k { font-size: .78rem; letter-spacing: .14em; text-transform: uppercase; margin-top: 10px; opacity: .7; }
+
+  /* ───────── 가로 갤러리 ───────── */
+  .gallery-sec { padding-left: 0; padding-right: 0; background: var(--ink); color: var(--paper); }
+  .gallery-sec .sec-head { padding-inline: clamp(16px, 4vw, 56px); border-top-color: rgba(243,238,228,.4); margin-inline: clamp(16px, 4vw, 56px); padding-left: 0; padding-right: 0; }
+  .gallery-sec .sec-no { color: rgba(243,238,228,.55); }
+  .gallery-ctrl { display: flex; justify-content: space-between; align-items: center; padding: 0 clamp(16px, 4vw, 56px); margin-bottom: 28px; }
+  .gallery-ctrl .count { font-family: var(--serif); font-size: 1rem; letter-spacing: .1em; }
+  .gallery-ctrl .count b { font-size: 1.8rem; color: var(--accent); }
+  .arrows { display: flex; gap: 10px; }
+  .arrows button {
+    width: 54px; height: 54px; border-radius: 50%;
+    background: none; color: var(--paper); border: 1px solid rgba(243,238,228,.5);
+    font-size: 1.2rem; cursor: pointer;
+    transition: background .3s, color .3s, transform .3s;
+  }
+  .arrows button:hover { background: var(--accent); border-color: var(--accent); transform: scale(1.08); }
+  .gallery {
+    display: flex; gap: 24px;
+    overflow-x: auto; scroll-snap-type: x mandatory;
+    padding: 0 clamp(16px, 4vw, 56px) 30px;
+    scroll-padding-inline: clamp(16px, 4vw, 56px);
+    cursor: grab; scrollbar-width: thin; scrollbar-color: var(--accent) transparent;
+  }
+  .gallery.dragging { cursor: grabbing; scroll-snap-type: none; }
+  .gallery.dragging * { pointer-events: none; }
+  .gallery::-webkit-scrollbar { height: 4px; }
+  .gallery::-webkit-scrollbar-thumb { background: var(--accent); }
+  .slide { flex: 0 0 auto; scroll-snap-align: start; width: clamp(260px, 34vw, 460px); }
+  .slide:nth-child(even) { margin-top: 60px; }
+  .slide .frame { overflow: hidden; }
+  .slide img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; transition: transform .9s cubic-bezier(.2,.7,.2,1), filter .6s; filter: grayscale(.3); }
+  .slide:hover img { transform: scale(1.07) rotate(-1deg); filter: grayscale(0); }
+  .slide figcaption { display: flex; justify-content: space-between; gap: 12px; margin-top: 14px; font-size: .85rem; }
+  .slide figcaption span:first-child { font-family: var(--serif); font-style: italic; }
+  .slide figcaption span:last-child { opacity: .55; letter-spacing: .14em; }
+
+  /* ───────── CTA / 푸터 ───────── */
+  .cta-sec { text-align: center; }
+  .cta-sec h2 { font-family: var(--serif); font-weight: 900; font-size: clamp(3rem, 11vw, 10rem); line-height: .9; letter-spacing: -.04em; }
+  .cta-sec h2 i { font-weight: 300; color: var(--accent); }
+  .cta-sec p { margin: 28px auto 40px; max-width: 460px; color: var(--muted); }
+  .magnet {
+    display: inline-flex; align-items: center; gap: 12px;
+    padding: 22px 42px; border-radius: 999px;
+    background: var(--ink); color: var(--paper);
+    font-size: 1rem; letter-spacing: .08em;
+    transition: transform .25s ease-out, background .3s;
+  }
+  .magnet:hover { background: var(--accent); }
+  footer {
+    display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+    padding: 28px clamp(16px, 4vw, 56px);
+    border-top: 1px solid var(--ink); font-size: .75rem; letter-spacing: .14em; text-transform: uppercase; color: var(--muted);
+  }
+
+  /* 스크롤 등장 */
+  .reveal { opacity: 0; transform: translateY(40px); transition: opacity 1s ease, transform 1s cubic-bezier(.2,.7,.2,1); }
+  .reveal.in { opacity: 1; transform: none; }
+
+  /* ───────── 반응형 ───────── */
+  @media (max-width: 860px) {
+    .nav ul { display: none; }
+    .hero { grid-template-columns: 1fr; min-height: auto; padding-bottom: 40px; }
+    .hero-img { grid-column: 1; width: 82%; justify-self: end; }
+    .hero-title { grid-column: 1; align-self: start; padding-top: 30px; }
+    .hero-title .l2 { padding-left: 10%; }
+    .hero-side { position: static; margin-top: 28px; max-width: none; }
+    .hero-meta { display: none; }
+    .badge { width: 96px; height: 96px; right: 8%; bottom: 30%; font-size: .75rem; }
+    .badge b { font-size: 1.5rem; }
+    .sec-head { grid-template-columns: 1fr; gap: 10px; }
+    .editorial { grid-template-columns: 1fr; gap: 24px; }
+    .specs { grid-template-columns: 1fr 1fr; }
+    .spec:nth-child(2) { border-right: 0; }
+    .spec { border-bottom: 1px solid var(--line); }
+    .stack { flex-direction: column; min-height: auto; gap: 0; }
+    .card { margin-left: 0; margin-top: -60px; }
+    .card:first-child { margin-top: 0; }
+    .slide:nth-child(even) { margin-top: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+    .reveal { opacity: 1; transform: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="issue-bar">
+  <span>Issue No. 07 — 2026 가을</span>
+  <span>The Sound Edition</span>
+</div>
+
+<nav class="nav" id="nav">
+  <a href="#" class="logo">ORBIT<span>.</span></a>
+  <ul>
+    <li><a href="#story">Story</a></li>
+    <li><a href="#features">Features</a></li>
+    <li><a href="#specs">Specs</a></li>
+    <li><a href="#gallery">Gallery</a></li>
+  </ul>
+  <a href="#preorder" class="cta">사전 예약</a>
+</nav>
+
+<!-- 히어로 -->
+<header class="hero" id="hero">
+  <div class="hero-img" id="heroImg">
+    <img src="https://placehold.co/900x1125/2b2723/e0441b?text=ORBIT+01&font=playfair-display" alt="ORBIT 01 제품 이미지">
+  </div>
+  <h1 class="hero-title">
+    <span class="l1">Orbit<span class="num">01</span></span>
+    <span class="l2">sound.</span>
+  </h1>
+  <div class="hero-side">
+    <div class="kicker">New Release · 11.20</div>
+    <p>소리가 방 안을 도는 방식이 바뀐다. 360도 공간 음향을 품은 첫 번째 오브제, ORBIT 01.</p>
+  </div>
+  <div class="hero-meta">Cover Story — Designed in Seoul</div>
+  <div class="badge"><div><b>11.20</b>공식<br>출시</div></div>
+</header>
+
+<div class="marquee" aria-hidden="true">
+  <div class="marquee-track">
+    <span>360° Spatial Audio</span><span>Hand-finished Aluminium</span><span>32 Hours of Play</span><span>Made to be Seen</span>
+    <span>360° Spatial Audio</span><span>Hand-finished Aluminium</span><span>32 Hours of Play</span><span>Made to be Seen</span>
+  </div>
+</div>
+
+<!-- 스토리 -->
+<section id="story">
+  <div class="sec-head reveal">
+    <div class="sec-no">01 / Story</div>
+    <h2>스피커가 아니라, <em>방의 중심</em>이 되도록.</h2>
+  </div>
+  <div class="editorial reveal">
+    <p class="lead">우리는 3년 동안 한 가지 질문에 매달렸다. 소리는 왜 늘 한쪽에서만 들려와야 할까? ORBIT 01은 그 질문에 대한 대답이다.</p>
+    <p>원통형 바디 안쪽에 일곱 개의 드라이버를 나선형으로 배치했다. 어느 자리에 앉든, 소리는 당신을 향해 같은 거리에서 도착한다. 거실 한가운데에 두어도, 책장 모서리에 두어도 공간이 스스로 균형을 찾는다.</p>
+    <p>표면은 한 장의 알루미늄을 깎아 만든 뒤 장인이 손으로 마감했다. 조명이 바뀔 때마다 결이 달라지는 이 오브제는, 음악이 꺼져 있을 때에도 방의 분위기를 만든다.</p>
+    <blockquote class="pull">“좋은 소리는 귀보다 먼저 공간을 채운다.”</blockquote>
+  </div>
+</section>
+
+<!-- 겹쳐 쌓인 카드 -->
+<section class="stack-sec" id="features">
+  <div class="sec-head reveal">
+    <div class="sec-no">02 / Features</div>
+    <h2>네 장의 카드로 읽는 <em>ORBIT</em>.</h2>
+  </div>
+  <div class="stack reveal">
+    <article class="card">
+      <div class="pin"></div>
+      <img src="https://placehold.co/600x600/161412/f3eee4?text=360%C2%B0" alt="">
+      <div class="tag">Spatial</div>
+      <h3>360° 공간 음향</h3>
+      <p>나선형 7-드라이버 배열로 어디서나 같은 소리.</p>
+    </article>
+    <article class="card">
+      <div class="pin"></div>
+      <img src="https://placehold.co/600x600/e0441b/f3eee4?text=Craft" alt="">
+      <div class="tag">Material</div>
+      <h3>통 알루미늄 바디</h3>
+      <p>한 덩어리를 깎아 손으로 마감한 표면.</p>
+    </article>
+    <article class="card">
+      <div class="pin"></div>
+      <img src="https://placehold.co/600x600/c9bfae/161412?text=32H" alt="">
+      <div class="tag">Battery</div>
+      <h3>32시간 재생</h3>
+      <p>한 번 충전으로 주말 내내, 무선으로 자유롭게.</p>
+    </article>
+    <article class="card">
+      <div class="pin"></div>
+      <img src="https://placehold.co/600x600/3a4a3f/f3eee4?text=Sense" alt="">
+      <div class="tag">Adaptive</div>
+      <h3>룸 센싱 튜닝</h3>
+      <p>방의 울림을 읽고 스스로 음색을 맞춘다.</p>
+    </article>
+  </div>
+</section>
+
+<!-- 스펙 -->
+<section id="specs">
+  <div class="sec-head reveal">
+    <div class="sec-no">03 / Specs</div>
+    <h2>숫자로 보는 <em>디테일</em>.</h2>
+  </div>
+  <div class="specs reveal">
+    <div class="spec"><div class="v">7<small>개</small></div><div class="k">Drivers</div></div>
+    <div class="spec"><div class="v">32<small>h</small></div><div class="k">Battery Life</div></div>
+    <div class="spec"><div class="v">1.4<small>kg</small></div><div class="k">Weight</div></div>
+    <div class="spec"><div class="v">40<small>Hz</small></div><div class="k">Low Frequency</div></div>
+  </div>
+</section>
+
+<!-- 가로 갤러리 -->
+<section class="gallery-sec" id="gallery">
+  <div class="sec-head reveal">
+    <div class="sec-no">04 / Gallery</div>
+    <h2>어느 방에 두어도, <em>그 방의 주인공</em>.</h2>
+  </div>
+  <div class="gallery-ctrl">
+    <div class="count"><b id="cur">01</b> / <span id="total">06</span></div>
+    <div class="arrows">
+      <button id="prev" aria-label="이전">←</button>
+      <button id="next" aria-label="다음">→</button>
+    </div>
+  </div>
+  <div class="gallery" id="track">
+    <figure class="slide"><div class="frame"><img src="https://placehold.co/600x800/2b2723/f3eee4?text=Living+Room" alt="" draggable="false"></div><figcaption><span>Living Room</span><span>01</span></figcaption></figure>
+    <figure class="slide"><div class="frame"><img src="https://placehold.co/600x800/e0441b/161412?text=Studio" alt="" draggable="false"></div><figcaption><span>Studio</span><span>02</span></figcaption></figure>
+    <figure class="slide"><div class="frame"><img src="https://placehold.co/600x800/c9bfae/161412?text=Library" alt="" draggable="false"></div><figcaption><span>Library</span><span>03</span></figcaption></figure>
+    <figure class="slide"><div class="frame"><img src="https://placehold.co/600x800/3a4a3f/f3eee4?text=Terrace" alt="" draggable="false"></div><figcaption><span>Terrace</span><span>04</span></figcaption></figure>
+    <figure class="slide"><div class="frame"><img src="https://placehold.co/600x800/5c3b2e/f3eee4?text=Bedroom" alt="" draggable="false"></div><figcaption><span>Bedroom</span><span>05</span></figcaption></figure>
+    <figure class="slide"><div class="frame"><img src="https://placehold.co/600x800/8a8378/161412?text=Gallery" alt="" draggable="false"></div><figcaption><span>Gallery</span><span>06</span></figcaption></figure>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-sec" id="preorder">
+  <h2 class="reveal">Hear it <i>first.</i></h2>
+  <p class="reveal">11월 20일 공식 출시. 사전 예약 고객에게는 한정판 오렌지 스트랩을 함께 보내드립니다.</p>
+  <a href="#" class="magnet" id="magnet">사전 예약하기 →</a>
+</section>
+
+<footer>
+  <span>© 2026 ORBIT Audio</span>
+  <span>Seoul · Berlin · Tokyo</span>
+</footer>
+
+<script>
+  // 스크롤 시 상단 메뉴 스타일 변경
+  const nav = document.getElementById('nav');
+  const onScroll = () => nav.classList.toggle('scrolled', window.scrollY > 40);
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+
+  // 히어로 이미지: 마우스 따라 기울기
+  const hero = document.getElementById('hero');
+  const heroImg = document.getElementById('heroImg');
+  hero.addEventListener('mousemove', (e) => {
+    const r = hero.getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width - 0.5;
+    const y = (e.clientY - r.top) / r.height - 0.5;
+    heroImg.style.transform = `perspective(1000px) rotateY(${x * 8}deg) rotateX(${-y * 8}deg) translate(${x * 20}px, ${y * 20}px)`;
+  });
+  hero.addEventListener('mouseleave', () => { heroImg.style.transform = ''; });
+
+  // 마그넷 버튼
+  const magnet = document.getElementById('magnet');
+  magnet.addEventListener('mousemove', (e) => {
+    const r = magnet.getBoundingClientRect();
+    const x = e.clientX - r.left - r.width / 2;
+    const y = e.clientY - r.top - r.height / 2;
+    magnet.style.transform = `translate(${x * 0.3}px, ${y * 0.4}px)`;
+  });
+  magnet.addEventListener('mouseleave', () => { magnet.style.transform = ''; });
+
+  // 스크롤 등장 애니메이션
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(en => { if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); } });
+  }, { threshold: 0.15 });
+  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+  // 가로 갤러리: 버튼, 드래그, 휠, 카운터
+  const track = document.getElementById('track');
+  const slides = [...track.querySelectorAll('.slide')];
+  const cur = document.getElementById('cur');
+  document.getElementById('total').textContent = String(slides.length).padStart(2, '0');
+  const step = () => slides[0].getBoundingClientRect().width + 24;
+
+  document.getElementById('prev').onclick = () => track.scrollBy({ left: -step(), behavior: 'smooth' });
+  document.getElementById('next').onclick = () => track.scrollBy({ left: step(), behavior: 'smooth' });
+
+  track.addEventListener('scroll', () => {
+    const i = Math.round(track.scrollLeft / step());
+    cur.textContent = String(Math.min(i + 1, slides.length)).padStart(2, '0');
+  }, { passive: true });
+
+  let down = false, startX = 0, startLeft = 0, moved = false;
+  track.addEventListener('pointerdown', (e) => {
+    if (e.pointerType !== 'mouse') return;
+    down = true; moved = false; startX = e.clientX; startLeft = track.scrollLeft;
+  });
+  window.addEventListener('pointermove', (e) => {
+    if (!down) return;
+    const dx = e.clientX - startX;
+    if (Math.abs(dx) > 4) { moved = true; track.classList.add('dragging'); }
+    track.scrollLeft = startLeft - dx;
+  });
+  window.addEventListener('pointerup', () => {
+    if (!down) return;
+    down = false;
+    track.classList.remove('dragging');
+    if (moved) {
+      const i = Math.round(track.scrollLeft / step());
+      track.scrollTo({ left: i * step(), behavior: 'smooth' });
+    }
+  });
+
+  // 세로 휠을 가로 스크롤로 변환 (갤러리 끝에서는 페이지 스크롤로 넘김)
+  track.addEventListener('wheel', (e) => {
+    if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+    const atStart = track.scrollLeft <= 0 && e.deltaY < 0;
+    const atEnd = track.scrollLeft + track.clientWidth >= track.scrollWidth - 2 && e.deltaY > 0;
+    if (atStart || atEnd) return;
+    e.preventDefault();
+    track.scrollLeft += e.deltaY;
+  }, { passive: false });
+</script>
+</body>
+</html>

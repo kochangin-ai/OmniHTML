@@ -1,0 +1,502 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>API 쉽게 이해하기</title>
+<style>
+  :root {
+    --bg: #f7f5f0; --surface: #ffffff; --surface-2: #f0ede6; --text: #1f1d1a; --muted: #6b665d;
+    --line: #e2ddd3; --accent: #2f5bd3; --accent-soft: #e6ecfb; --ok: #1f8a4c; --ok-soft: #e3f4ea;
+    --warn: #b4580f; --warn-soft: #fbeedd; --err: #c0392b; --err-soft: #fbe5e2;
+    --code-bg: #1e1f24; --code-text: #e6e6e6; --c-key: #8ab4ff; --c-str: #a5d6a7; --c-num: #ffcc80; --c-meth: #f48fb1;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #16171a; --surface: #1e2024; --surface-2: #26292e; --text: #ecebe8; --muted: #a09b92;
+      --line: #33363c; --accent: #7d9cff; --accent-soft: #232c45; --ok: #5fcf8b; --ok-soft: #1c3227;
+      --warn: #f0a35a; --warn-soft: #3a2b1b; --err: #ff7b6e; --err-soft: #3d201d; --code-bg: #111216;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+    font-family: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif; line-height: 1.7; }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 40px 16px 80px; }
+  header h1 { font-size: 2rem; margin: 0 0 6px; letter-spacing: -0.02em; }
+  header p { margin: 0; color: var(--muted); }
+
+  .tabs { display: flex; gap: 4px; margin: 32px 0 0; border-bottom: 1px solid var(--line); overflow-x: auto; }
+  .tab { appearance: none; border: 0; background: none; color: var(--muted); font: inherit; font-weight: 600;
+    padding: 10px 16px; cursor: pointer; border-bottom: 3px solid transparent; white-space: nowrap; }
+  .tab[aria-selected="true"] { color: var(--accent); border-bottom-color: var(--accent); }
+  .tab:hover { color: var(--text); }
+  .panel { display: none; padding-top: 28px; }
+  .panel.active { display: block; }
+  h2 { font-size: 1.35rem; margin: 0 0 12px; }
+  h3 { font-size: 1.05rem; margin: 24px 0 8px; }
+
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 20px; margin: 16px 0; }
+  .analogy { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 20px 0; }
+  .analogy div { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px; text-align: center; }
+  .analogy .emoji { font-size: 2rem; }
+  .analogy b { display: block; margin-top: 4px; }
+  .analogy small { color: var(--muted); display: block; line-height: 1.5; margin-top: 4px; }
+  .callout { background: var(--accent-soft); border-left: 4px solid var(--accent); padding: 14px 16px; border-radius: 8px; margin: 16px 0; }
+
+  details { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; margin: 10px 0; }
+  summary { cursor: pointer; padding: 14px 18px; font-weight: 600; list-style: none; display: flex; justify-content: space-between; align-items: center; }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: "+"; font-size: 1.3rem; color: var(--muted); }
+  details[open] summary::after { content: "−"; }
+  details > div { padding: 0 18px 16px; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; }
+
+  .pill { display: inline-block; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 0.82rem; font-weight: 700;
+    padding: 2px 8px; border-radius: 6px; }
+  .m-get { background: var(--ok-soft); color: var(--ok); }
+  .m-post { background: var(--accent-soft); color: var(--accent); }
+  .m-put { background: var(--warn-soft); color: var(--warn); }
+  .m-del { background: var(--err-soft); color: var(--err); }
+  .s2 { background: var(--ok-soft); color: var(--ok); }
+  .s4 { background: var(--warn-soft); color: var(--warn); }
+  .s5 { background: var(--err-soft); color: var(--err); }
+
+  pre { background: var(--code-bg); color: var(--code-text); padding: 16px; border-radius: 10px; overflow-x: auto;
+    font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 0.86rem; line-height: 1.6; margin: 8px 0; }
+  code { font-family: ui-monospace, Menlo, Consolas, monospace; }
+  p code, li code, td code { background: var(--surface-2); padding: 1px 5px; border-radius: 4px; font-size: 0.88em; }
+  .k { color: var(--c-key); } .s { color: var(--c-str); } .n { color: var(--c-num); } .mt { color: var(--c-meth); font-weight: 700; }
+  .cm { color: #8a8f98; }
+  .code-label { font-size: 0.8rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; margin-top: 16px; }
+  .ex-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+  .ex-btn { border: 1px solid var(--line); background: var(--surface); color: var(--text); font: inherit; font-size: 0.9rem;
+    padding: 6px 12px; border-radius: 999px; cursor: pointer; }
+  .ex-btn.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .ex { display: none; } .ex.on { display: block; }
+
+  /* simulator */
+  .sim-controls { display: grid; grid-template-columns: 1fr; gap: 12px; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  select, input[type=text] { font: inherit; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--line);
+    background: var(--surface-2); color: var(--text); }
+  select { font-family: ui-monospace, Menlo, Consolas, monospace; }
+  label.chk { display: flex; gap: 6px; align-items: center; cursor: pointer; font-size: 0.95rem; }
+  .send { background: var(--accent); color: #fff; border: 0; padding: 10px 20px; border-radius: 8px; font: inherit; font-weight: 700; cursor: pointer; }
+  .send:disabled { opacity: 0.5; cursor: wait; }
+  .ghost { background: none; border: 1px solid var(--line); color: var(--muted); padding: 10px 14px; border-radius: 8px; font: inherit; cursor: pointer; }
+  .stage { position: relative; display: flex; justify-content: space-between; align-items: center; margin: 20px 0;
+    padding: 24px 8px; background: var(--surface-2); border-radius: 12px; min-height: 120px; }
+  .node { width: 110px; text-align: center; z-index: 1; }
+  .node .ic { font-size: 2.4rem; }
+  .node b { display: block; font-size: 0.9rem; }
+  .node small { color: var(--muted); font-size: 0.78rem; }
+  .wire { position: absolute; left: 130px; right: 130px; top: 50%; height: 2px; background: repeating-linear-gradient(90deg, var(--line) 0 8px, transparent 8px 14px); }
+  .packet { position: absolute; top: calc(50% - 14px); left: 130px; padding: 4px 10px; border-radius: 999px; font-size: 0.78rem;
+    font-weight: 700; white-space: nowrap; opacity: 0; transition: left 1s ease-in-out, opacity 0.2s; z-index: 2; }
+  .packet.req { background: var(--accent); color: #fff; }
+  .packet.res { color: #fff; }
+  .server-thinking .node.server .ic { animation: bob 0.5s ease-in-out infinite alternate; }
+  @keyframes bob { to { transform: translateY(-6px); } }
+  .io { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .io pre { min-height: 160px; white-space: pre-wrap; word-break: break-word; }
+  .explain { margin-top: 12px; padding: 12px 16px; border-radius: 8px; background: var(--surface-2); min-height: 48px; }
+  .log { font-size: 0.85rem; color: var(--muted); margin-top: 12px; }
+  .log li { margin: 2px 0; }
+
+  @media (max-width: 640px) {
+    .analogy { grid-template-columns: 1fr; }
+    .io { grid-template-columns: 1fr; }
+    .node { width: 80px; } .wire { left: 90px; right: 90px; } .packet { left: 90px; }
+    header h1 { font-size: 1.6rem; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>API, 10분 만에 이해하기</h1>
+    <p>개발자가 아니어도 괜찮아요. 식당 주문에 비유해서 요청과 응답이 오가는 과정을 살펴봅니다.</p>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab" role="tab" aria-selected="true" data-tab="t1">① API란?</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="t2">② 요청과 응답</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="t3">③ 코드 예시</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="t4">④ 직접 해보기</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="t5">자주 묻는 질문</button>
+  </nav>
+
+  <!-- 1 -->
+  <section class="panel active" id="t1" role="tabpanel">
+    <h2>API는 프로그램끼리 대화하는 "주문 창구"예요</h2>
+    <p><b>API(Application Programming Interface)</b>는 한 프로그램이 다른 프로그램에게 "이것 좀 해줘", "이 정보 좀 줘"라고 부탁할 때 쓰는 <b>약속된 방법</b>입니다.</p>
+
+    <div class="analogy">
+      <div><div class="emoji">🙋</div><b>손님 = 클라이언트</b><small>앱, 웹사이트처럼 정보를 원하는 쪽</small></div>
+      <div><div class="emoji">🧑‍🍳</div><b>점원 = API</b><small>메뉴판대로 주문을 받아 주방에 전달</small></div>
+      <div><div class="emoji">🍳</div><b>주방 = 서버</b><small>데이터를 꺼내거나 저장하는 곳</small></div>
+    </div>
+
+    <p>손님은 주방에 직접 들어가지 않아요. 메뉴판(API 문서)을 보고 점원에게 주문하면, 점원이 주방에서 음식을 받아 가져다줍니다. 마찬가지로 앱은 회사 데이터베이스를 직접 뒤지지 않고, 정해진 API로 요청해서 결과만 받아요.</p>
+
+    <div class="callout">
+      <b>일상 속 API 예시</b><br>
+      날씨 앱이 기상청 서버에서 오늘 날씨를 가져올 때 · 쇼핑몰에서 "카카오로 로그인"을 누를 때 · 지도 앱이 길찾기 경로를 받아올 때 — 모두 API 호출입니다.
+    </div>
+
+    <h3>그럼 REST API는요?</h3>
+    <p>API를 만드는 방식은 여러 가지인데, 그중 가장 널리 쓰이는 스타일이 <b>REST</b>예요. REST API는 웹 주소(URL)로 "무엇을"을, 동작 이름(메서드)으로 "어떻게"를 표현합니다.</p>
+    <table>
+      <tr><th>메서드</th><th>뜻</th><th>식당으로 치면</th></tr>
+      <tr><td><span class="pill m-get">GET</span></td><td>조회하기</td><td>"메뉴 좀 보여주세요"</td></tr>
+      <tr><td><span class="pill m-post">POST</span></td><td>새로 만들기</td><td>"새 주문 넣을게요"</td></tr>
+      <tr><td><span class="pill m-put">PUT</span></td><td>수정하기</td><td>"아까 주문 바꿀게요"</td></tr>
+      <tr><td><span class="pill m-del">DELETE</span></td><td>삭제하기</td><td>"주문 취소할게요"</td></tr>
+    </table>
+  </section>
+
+  <!-- 2 -->
+  <section class="panel" id="t2" role="tabpanel">
+    <h2>요청 한 번, 응답 한 번</h2>
+    <p>REST API는 늘 <b>요청(Request) → 응답(Response)</b> 한 쌍으로 움직여요. 각 항목을 눌러 펼쳐보세요.</p>
+
+    <h3>📤 요청에 들어가는 것</h3>
+    <details open>
+      <summary>메서드 — 무엇을 하고 싶은지</summary>
+      <div><p>GET, POST, PUT, DELETE 중 하나를 고릅니다. 같은 주소라도 메서드에 따라 조회가 되기도, 삭제가 되기도 해요.</p></div>
+    </details>
+    <details>
+      <summary>URL(엔드포인트) — 어디에 요청하는지</summary>
+      <div>
+        <p>예: <code>https://api.example.com/users/42</code></p>
+        <ul>
+          <li><code>api.example.com</code> — 어느 서버(가게)인지</li>
+          <li><code>/users</code> — 어떤 종류의 데이터(메뉴 카테고리)인지</li>
+          <li><code>/42</code> — 그중 어떤 항목인지 (42번 회원)</li>
+          <li><code>?page=2</code> 처럼 물음표 뒤에 붙는 건 <b>쿼리</b>: 검색·필터 조건이에요.</li>
+        </ul>
+      </div>
+    </details>
+    <details>
+      <summary>헤더 — 요청에 붙이는 메모</summary>
+      <div><p>본문과 별개로 붙는 부가 정보예요. 대표적으로 "나 누구예요"를 증명하는 <b>인증 정보(API 키, 토큰)</b>와, "JSON 형식으로 보낼게요"라는 <b>데이터 형식</b>이 들어갑니다. 식당으로 치면 회원카드를 함께 내미는 것과 같아요.</p></div>
+    </details>
+    <details>
+      <summary>바디(본문) — 실제로 전달할 내용</summary>
+      <div><p>새 회원을 만들 때(POST) 이름, 이메일 같은 정보를 담는 곳이에요. 조회(GET)할 때는 보통 비어 있습니다. 대부분 <b>JSON</b>이라는 형식을 써요 — <code>{"name": "김민지"}</code>처럼 "이름표: 값" 쌍으로 적는 방식입니다.</p></div>
+    </details>
+
+    <h3>📥 응답에 들어가는 것</h3>
+    <details open>
+      <summary>상태 코드 — 결과를 숫자 하나로</summary>
+      <div>
+        <p>첫 자리 숫자만 봐도 대략 알 수 있어요.</p>
+        <table>
+          <tr><th>코드</th><th>의미</th><th>식당으로 치면</th></tr>
+          <tr><td><span class="pill s2">200 OK</span></td><td>성공</td><td>"여기 주문하신 음식이요"</td></tr>
+          <tr><td><span class="pill s2">201 Created</span></td><td>새로 만들어짐</td><td>"주문 접수됐습니다"</td></tr>
+          <tr><td><span class="pill s4">400 Bad Request</span></td><td>요청이 잘못됨</td><td>"주문서를 알아볼 수 없어요"</td></tr>
+          <tr><td><span class="pill s4">401 Unauthorized</span></td><td>인증 안 됨</td><td>"회원 전용 메뉴예요"</td></tr>
+          <tr><td><span class="pill s4">404 Not Found</span></td><td>없음</td><td>"그런 메뉴는 없어요"</td></tr>
+          <tr><td><span class="pill s5">500 Server Error</span></td><td>서버 문제</td><td>"주방에 불이 났어요"</td></tr>
+        </table>
+        <p style="margin-top:10px"><b>4로 시작하면 요청한 쪽 문제, 5로 시작하면 서버 쪽 문제</b>라고 기억하면 편해요.</p>
+      </div>
+    </details>
+    <details>
+      <summary>응답 헤더와 바디 — 결과물</summary>
+      <div><p>응답에도 헤더(데이터 형식, 생성 시각 등)와 바디가 있어요. 바디에는 요청한 데이터가 보통 JSON으로 담겨 옵니다. 에러일 때는 무엇이 잘못됐는지 설명하는 메시지가 들어있는 경우가 많아요.</p></div>
+    </details>
+  </section>
+
+  <!-- 3 -->
+  <section class="panel" id="t3" role="tabpanel">
+    <h2>실제로는 이렇게 생겼어요</h2>
+    <p>코드를 읽을 줄 몰라도 괜찮아요. <span class="pill m-get">색</span>으로 표시된 부분이 앞에서 배운 메서드·URL·헤더·바디에 해당합니다.</p>
+
+    <div class="ex-tabs">
+      <button class="ex-btn on" data-ex="e1">회원 조회 (GET)</button>
+      <button class="ex-btn" data-ex="e2">회원 생성 (POST)</button>
+      <button class="ex-btn" data-ex="e3">없는 회원 (404)</button>
+    </div>
+
+    <div class="ex on" id="e1">
+      <div class="code-label">요청</div>
+<pre><span class="mt">GET</span> /users/42 HTTP/1.1          <span class="cm">← 메서드 + 주소</span>
+Host: api.example.com
+<span class="k">Authorization</span>: Bearer abc123    <span class="cm">← 헤더: 인증 정보</span>
+<span class="k">Accept</span>: application/json       <span class="cm">← 헤더: JSON으로 주세요</span>
+
+<span class="cm">(바디 없음 — 조회만 하니까요)</span></pre>
+      <div class="code-label">응답</div>
+<pre>HTTP/1.1 <span class="n">200 OK</span>                  <span class="cm">← 상태 코드: 성공!</span>
+<span class="k">Content-Type</span>: application/json
+
+{
+  <span class="k">"id"</span>: <span class="n">42</span>,
+  <span class="k">"name"</span>: <span class="s">"김민지"</span>,
+  <span class="k">"email"</span>: <span class="s">"minji@example.com"</span>,
+  <span class="k">"team"</span>: <span class="s">"마케팅"</span>
+}</pre>
+    </div>
+
+    <div class="ex" id="e2">
+      <div class="code-label">요청</div>
+<pre><span class="mt">POST</span> /users HTTP/1.1
+Host: api.example.com
+<span class="k">Authorization</span>: Bearer abc123
+<span class="k">Content-Type</span>: application/json  <span class="cm">← 바디가 JSON이에요</span>
+
+{                                <span class="cm">← 바디: 새로 만들 회원 정보</span>
+  <span class="k">"name"</span>: <span class="s">"이준호"</span>,
+  <span class="k">"email"</span>: <span class="s">"junho@example.com"</span>
+}</pre>
+      <div class="code-label">응답</div>
+<pre>HTTP/1.1 <span class="n">201 Created</span>             <span class="cm">← 새로 만들어졌어요</span>
+<span class="k">Content-Type</span>: application/json
+
+{
+  <span class="k">"id"</span>: <span class="n">43</span>,                      <span class="cm">← 서버가 번호를 붙여줬어요</span>
+  <span class="k">"name"</span>: <span class="s">"이준호"</span>,
+  <span class="k">"email"</span>: <span class="s">"junho@example.com"</span>
+}</pre>
+    </div>
+
+    <div class="ex" id="e3">
+      <div class="code-label">요청</div>
+<pre><span class="mt">GET</span> /users/9999 HTTP/1.1
+Host: api.example.com
+<span class="k">Authorization</span>: Bearer abc123</pre>
+      <div class="code-label">응답</div>
+<pre>HTTP/1.1 <span class="n">404 Not Found</span>           <span class="cm">← 그런 회원이 없어요</span>
+<span class="k">Content-Type</span>: application/json
+
+{
+  <span class="k">"error"</span>: <span class="s">"USER_NOT_FOUND"</span>,
+  <span class="k">"message"</span>: <span class="s">"9999번 회원을 찾을 수 없습니다."</span>
+}</pre>
+    </div>
+
+    <details>
+      <summary>개발자는 이 요청을 어떻게 보내나요?</summary>
+      <div>
+        <p>터미널에서는 <code>curl</code>이라는 도구로, 프로그램 안에서는 코드 한 줄로 보냅니다. 내용은 위 예시와 같아요.</p>
+<pre><span class="cm"># 터미널 (curl)</span>
+curl -X <span class="mt">POST</span> https://api.example.com/users \
+  -H <span class="s">"Authorization: Bearer abc123"</span> \
+  -H <span class="s">"Content-Type: application/json"</span> \
+  -d <span class="s">'{"name":"이준호","email":"junho@example.com"}'</span>
+
+<span class="cm">// 자바스크립트</span>
+<span class="k">const</span> res = <span class="k">await</span> fetch(<span class="s">"https://api.example.com/users"</span>, {
+  method: <span class="s">"POST"</span>,
+  headers: { <span class="s">"Content-Type"</span>: <span class="s">"application/json"</span> },
+  body: JSON.stringify({ name: <span class="s">"이준호"</span> })
+});</pre>
+      </div>
+    </details>
+  </section>
+
+  <!-- 4 -->
+  <section class="panel" id="t4" role="tabpanel">
+    <h2>직접 요청을 보내보세요</h2>
+    <p>가상의 사내 회원 API예요. 진짜 서버가 아니라 이 페이지 안에서만 동작하니 마음껏 눌러보세요. 인증을 끄거나 없는 번호를 넣어서 에러도 일부러 내보세요!</p>
+
+    <div class="card">
+      <div class="sim-controls">
+        <div class="row">
+          <select id="method" aria-label="메서드">
+            <option>GET</option><option>POST</option><option>PUT</option><option>DELETE</option>
+          </select>
+          <select id="path" aria-label="주소"></select>
+          <span id="idWrap" class="row" style="gap:6px">번호
+            <input type="text" id="uid" value="1" size="4" aria-label="회원 번호">
+          </span>
+        </div>
+        <div id="bodyWrap" class="row">
+          <input type="text" id="bname" placeholder="이름" value="박서연" aria-label="이름">
+          <input type="text" id="bteam" placeholder="팀" value="디자인" aria-label="팀">
+        </div>
+        <div class="row">
+          <label class="chk"><input type="checkbox" id="auth" checked> 헤더에 API 키 포함</label>
+          <label class="chk"><input type="checkbox" id="crash"> 서버 고장 내기 💥</label>
+        </div>
+        <div class="row">
+          <button class="send" id="send">요청 보내기 ▶</button>
+          <button class="ghost" id="reset">데이터 초기화</button>
+        </div>
+        <div class="row" style="font-size:0.9rem;color:var(--muted)">추천 순서: GET 목록 → GET 1번 → POST로 추가 → 다시 GET 목록 → DELETE → GET 99번</div>
+      </div>
+
+      <div class="stage" id="stage">
+        <div class="node"><div class="ic">💻</div><b>내 앱</b><small>클라이언트</small></div>
+        <div class="wire"></div>
+        <div class="packet" id="packet"></div>
+        <div class="node server"><div class="ic">🗄️</div><b>회원 서버</b><small>api.example.com</small></div>
+      </div>
+
+      <div class="io">
+        <div><div class="code-label">보낸 요청</div><pre id="reqOut"><span class="cm">아직 보낸 요청이 없어요.</span></pre></div>
+        <div><div class="code-label">받은 응답</div><pre id="resOut"><span class="cm">응답을 기다리는 중…</span></pre></div>
+      </div>
+      <div class="explain" id="explain">위에서 메서드와 주소를 고르고 <b>요청 보내기</b>를 눌러보세요.</div>
+      <ul class="log" id="log"></ul>
+    </div>
+  </section>
+
+  <!-- 5 -->
+  <section class="panel" id="t5" role="tabpanel">
+    <h2>자주 묻는 질문</h2>
+    <details><summary>API 키는 왜 비밀로 해야 하나요?</summary>
+      <div><p>API 키는 출입증이에요. 남이 가져가면 내 이름으로 데이터를 조회·삭제하거나, 유료 API라면 요금을 쓸 수 있어요. 슬랙·이메일·공유 문서에 그대로 붙여넣지 마세요.</p></div></details>
+    <details><summary>"API 문서"는 뭘 보면 되나요?</summary>
+      <div><p>메뉴판이라고 생각하면 돼요. 어떤 주소가 있는지, 어떤 메서드를 쓰는지, 무엇을 보내야 하고 무엇이 돌아오는지가 정리되어 있어요. 대개 이번 페이지의 ②·③ 탭과 같은 구성입니다.</p></div></details>
+    <details><summary>JSON은 꼭 알아야 하나요?</summary>
+      <div><p>읽을 줄만 알면 충분해요. 중괄호 <code>{ }</code> 안에 <code>"이름표": 값</code>이 쉼표로 나열되고, 대괄호 <code>[ ]</code>는 목록이라는 뜻이에요.</p></div></details>
+    <details><summary>개발자에게 에러를 전달할 땐 뭘 알려주면 좋을까요?</summary>
+      <div><p>① 언제 ② 어떤 화면/기능에서 ③ 상태 코드(예: 500) ④ 에러 메시지 — 이 네 가지만 있어도 원인을 찾는 시간이 크게 줄어요. 4xx면 입력이나 권한 문제, 5xx면 서버 쪽 문제일 가능성이 높습니다.</p></div></details>
+    <details><summary>API와 웹사이트는 뭐가 달라요?</summary>
+      <div><p>웹사이트는 사람이 보기 좋게 꾸민 화면을 주고, API는 프로그램이 쓰기 좋게 데이터만 줘요. 사실 많은 웹사이트가 화면 뒤에서 API를 불러 데이터를 가져온 뒤 예쁘게 보여주는 구조예요.</p></div></details>
+  </section>
+</div>
+
+<script>
+// Tabs
+document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => {
+  document.querySelectorAll('.tab').forEach(x => x.setAttribute('aria-selected', x === t));
+  document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === t.dataset.tab));
+}));
+document.querySelectorAll('.ex-btn').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('.ex-btn').forEach(x => x.classList.toggle('on', x === b));
+  document.querySelectorAll('.ex').forEach(e => e.classList.toggle('on', e.id === b.dataset.ex));
+}));
+
+// Simulator
+const seed = () => [
+  { id: 1, name: "김민지", team: "마케팅" },
+  { id: 2, name: "이준호", team: "영업" },
+  { id: 3, name: "최다은", team: "인사" }
+];
+let db = seed(), nextId = 4;
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+
+const pathOpts = {
+  GET: ["/users", "/users/{id}"], POST: ["/users"], PUT: ["/users/{id}"], DELETE: ["/users/{id}"]
+};
+function syncForm() {
+  const m = $('method').value;
+  $('path').innerHTML = pathOpts[m].map(p => `<option>${p}</option>`).join('');
+  syncPath();
+}
+function syncPath() {
+  const m = $('method').value, p = $('path').value;
+  $('idWrap').style.display = p.includes('{id}') ? 'flex' : 'none';
+  $('bodyWrap').style.display = (m === 'POST' || m === 'PUT') ? 'flex' : 'none';
+}
+$('method').addEventListener('change', syncForm);
+$('path').addEventListener('change', syncPath);
+syncForm();
+
+function hl(json) {
+  return esc(JSON.stringify(json, null, 2))
+    .replace(/(&quot;|")([^"]+)"(?=:)/g, '<span class="k">"$2"</span>')
+    .replace(/: "([^"]*)"/g, ': <span class="s">"$1"</span>')
+    .replace(/: (\d+)/g, ': <span class="n">$1</span>');
+}
+
+function handle(m, p, id, body, auth, crash) {
+  if (crash) return { code: 500, text: "Internal Server Error", body: { error: "SERVER_ERROR", message: "서버 내부에 문제가 발생했습니다." },
+    why: "5로 시작하는 코드는 <b>서버 쪽 문제</b>예요. 요청은 정상이었지만 주방에 문제가 생긴 거죠. 이럴 땐 개발팀에 알려주세요." };
+  if (!auth) return { code: 401, text: "Unauthorized", body: { error: "UNAUTHORIZED", message: "유효한 API 키가 필요합니다." },
+    why: "헤더에 API 키가 없어서 서버가 <b>누구인지 확인할 수 없었어요</b>. 회원카드 없이 회원 전용 메뉴를 주문한 셈이에요." };
+  const n = Number(id);
+  if (p.includes('{id}') && (!/^\d+$/.test(String(id).trim())))
+    return { code: 400, text: "Bad Request", body: { error: "INVALID_ID", message: "회원 번호는 숫자여야 합니다." },
+      why: "요청 자체가 잘못된 형식이에요. 번호 자리에 숫자가 아닌 값이 들어갔죠. <b>4xx = 요청한 쪽 문제</b>." };
+  const idx = db.findIndex(u => u.id === n);
+  if (m === 'GET' && p === '/users')
+    return { code: 200, text: "OK", body: db, why: `서버가 회원 목록 <b>${db.length}명</b>을 돌려줬어요. 대괄호 <code>[ ]</code>는 '목록'이라는 뜻이에요.` };
+  if (p.includes('{id}') && idx < 0)
+    return { code: 404, text: "Not Found", body: { error: "USER_NOT_FOUND", message: `${n}번 회원을 찾을 수 없습니다.` },
+      why: `${n}번 회원은 존재하지 않아요. "그런 메뉴는 없어요"와 같은 <b>404</b>입니다.` };
+  if (m === 'GET') return { code: 200, text: "OK", body: db[idx], why: `${n}번 회원 한 명의 정보를 받아왔어요. 조회는 데이터를 바꾸지 않아요.` };
+  if (m === 'POST') {
+    if (!body.name.trim()) return { code: 400, text: "Bad Request", body: { error: "NAME_REQUIRED", message: "이름은 필수입니다." },
+      why: "필수 항목(이름)이 비어 있어서 서버가 거절했어요." };
+    const u = { id: nextId++, name: body.name.trim(), team: body.team.trim() || "미정" }; db.push(u);
+    return { code: 201, text: "Created", body: u, why: `새 회원이 생겼어요! 서버가 <b>${u.id}번</b>이라는 번호를 붙여줬어요. 이제 GET /users로 목록을 다시 확인해보세요.` };
+  }
+  if (m === 'PUT') {
+    if (body.name.trim()) db[idx].name = body.name.trim();
+    if (body.team.trim()) db[idx].team = body.team.trim();
+    return { code: 200, text: "OK", body: db[idx], why: `${n}번 회원 정보가 수정됐어요.` };
+  }
+  if (m === 'DELETE') {
+    const [gone] = db.splice(idx, 1);
+    return { code: 204, text: "No Content", body: null, why: `${gone.name} 님이 삭제됐어요. <b>204</b>는 "성공했지만 돌려줄 내용은 없어요"라는 뜻이에요.` };
+  }
+}
+
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const pkt = $('packet'), stage = $('stage');
+function stageW() { return stage.clientWidth; }
+
+$('send').addEventListener('click', async () => {
+  const m = $('method').value, tpl = $('path').value, id = $('uid').value;
+  const p = tpl, url = tpl.replace('{id}', esc(id.trim() || '?'));
+  const auth = $('auth').checked, crash = $('crash').checked;
+  const body = { name: $('bname').value, team: $('bteam').value };
+  const hasBody = m === 'POST' || m === 'PUT';
+
+  let req = `<span class="mt">${m}</span> ${url} HTTP/1.1\nHost: api.example.com\n`;
+  if (auth) req += `<span class="k">Authorization</span>: Bearer abc123\n`;
+  if (hasBody) req += `<span class="k">Content-Type</span>: application/json\n\n` + hl({ name: body.name, team: body.team });
+  else req += `\n<span class="cm">(바디 없음)</span>`;
+  $('reqOut').innerHTML = req;
+  $('resOut').innerHTML = '<span class="cm">응답을 기다리는 중…</span>';
+  $('explain').innerHTML = '요청이 서버로 가는 중이에요…';
+  $('send').disabled = true;
+
+  const inset = window.innerWidth < 640 ? 90 : 130;
+  const far = stageW() - inset - 90;
+  // request travels
+  pkt.className = 'packet req'; pkt.textContent = `${m} ${url}`;
+  pkt.style.transition = 'none'; pkt.style.left = inset + 'px'; pkt.style.opacity = 1;
+  await sleep(30); pkt.style.transition = '';
+  pkt.style.left = Math.max(inset, far) + 'px';
+  await sleep(1000);
+  pkt.style.opacity = 0; stage.classList.add('server-thinking');
+  $('explain').innerHTML = '서버가 요청을 확인하고 처리하는 중…';
+  await sleep(700);
+  stage.classList.remove('server-thinking');
+
+  const r = handle(m, p, id, body, auth, crash);
+  const cls = r.code < 300 ? 'var(--ok)' : r.code < 500 ? 'var(--warn)' : 'var(--err)';
+  pkt.className = 'packet res'; pkt.style.background = cls; pkt.textContent = `${r.code} ${r.text}`;
+  pkt.style.transition = 'none'; pkt.style.left = Math.max(inset, far) + 'px'; pkt.style.opacity = 1;
+  await sleep(30); pkt.style.transition = '';
+  pkt.style.left = inset + 'px';
+  await sleep(1000);
+  pkt.style.opacity = 0;
+
+  let res = `HTTP/1.1 <span class="n" style="color:${cls}">${r.code} ${r.text}</span>\n`;
+  res += r.body === null ? `\n<span class="cm">(바디 없음)</span>` : `<span class="k">Content-Type</span>: application/json\n\n` + hl(r.body);
+  $('resOut').innerHTML = res;
+  $('explain').innerHTML = r.why;
+  const li = document.createElement('li');
+  li.innerHTML = `<span class="pill ${r.code < 300 ? 's2' : r.code < 500 ? 's4' : 's5'}">${r.code}</span> ${m} ${url}`;
+  $('log').prepend(li);
+  $('send').disabled = false;
+});
+
+$('reset').addEventListener('click', () => {
+  db = seed(); nextId = 4; $('log').innerHTML = '';
+  $('explain').innerHTML = '데이터를 처음 상태(회원 3명)로 되돌렸어요.';
+});
+</script>
+</body>
+</html>

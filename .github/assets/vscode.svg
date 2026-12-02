@@ -1,0 +1,137 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 560" width="1200" height="560" role="img" aria-labelledby="t d">
+  <title id="t">OmniHTML in VS Code, next to Claude Code</title>
+  <desc id="d">A card is picked in the visual editor and its lines are marked in the code. A message to Claude Code goes out with the picked lines, the edits made by hand and a note attached. The agent changes the card's title, in the code and on the page.</desc>
+  <defs>
+    <clipPath id="typed"><rect class="typing" x="826" y="478" width="300" height="30"/></clipPath>
+    <style>
+      text { font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+      .mono text, text.mono { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; white-space: pre; }
+      /* One 11s loop: pick → lines marked → message with what is attached → the agent's change → reset. */
+      .pointer { animation: pointer 11s cubic-bezier(.65,0,.35,1) infinite; }
+      @keyframes pointer {
+        0% { transform: translate(760px, 520px); opacity: 0; }
+        5% { opacity: 1; }
+        14%, 22% { transform: translate(612px, 372px); opacity: 1; }
+        32%, 100% { transform: translate(1010px, 500px); opacity: 0; }
+      }
+      .ring { transform-origin: 612px 372px; animation: ring 11s ease-out infinite; opacity: 0; }
+      @keyframes ring { 0%, 14.5% { opacity: 0; transform: scale(.3); } 15% { opacity: 1; transform: scale(.4); } 20% { opacity: 0; transform: scale(1.6); } 100% { opacity: 0; } }
+      .picked { animation: picked 11s ease-in-out infinite; opacity: 0; }
+      @keyframes picked { 0%, 15% { opacity: 0; } 18%, 92% { opacity: 1; } 97%, 100% { opacity: 0; } }
+      .typing { transform-origin: 826px 0; animation: typing 11s steps(30) infinite; }
+      @keyframes typing { 0%, 24% { transform: scaleX(0); } 40%, 44% { transform: scaleX(1); } 45%, 100% { transform: scaleX(0); } }
+      .caret { animation: caret 11s steps(1) infinite; }
+      @keyframes caret { 0%, 22% { opacity: 0; } 23%, 44% { opacity: 1; } 45%, 100% { opacity: 0; } }
+      .sent { animation: sent 11s ease-out infinite; opacity: 0; }
+      @keyframes sent { 0%, 45% { opacity: 0; transform: translateY(8px); } 48%, 92% { opacity: 1; transform: translateY(0); } 97%, 100% { opacity: 0; } }
+      .chip1 { animation: chip1 11s ease-out infinite; opacity: 0; }
+      @keyframes chip1 { 0%, 49% { opacity: 0; } 52%, 92% { opacity: 1; } 97%, 100% { opacity: 0; } }
+      .chip2 { animation: chip2 11s ease-out infinite; opacity: 0; }
+      @keyframes chip2 { 0%, 52% { opacity: 0; } 55%, 92% { opacity: 1; } 97%, 100% { opacity: 0; } }
+      .chip3 { animation: chip3 11s ease-out infinite; opacity: 0; }
+      @keyframes chip3 { 0%, 55% { opacity: 0; } 58%, 92% { opacity: 1; } 97%, 100% { opacity: 0; } }
+      .reply { animation: reply 11s ease-out infinite; opacity: 0; }
+      @keyframes reply { 0%, 63% { opacity: 0; transform: translateY(8px); } 67%, 92% { opacity: 1; transform: translateY(0); } 97%, 100% { opacity: 0; } }
+      .before { animation: before 11s ease-in-out infinite; }
+      @keyframes before { 0%, 70% { opacity: 1; } 73%, 94% { opacity: 0; } 98%, 100% { opacity: 1; } }
+      .after { animation: after 11s ease-in-out infinite; opacity: 0; }
+      @keyframes after { 0%, 71% { opacity: 0; } 74%, 92% { opacity: 1; } 97%, 100% { opacity: 0; } }
+      .flash { animation: flash 11s ease-out infinite; opacity: 0; }
+      @keyframes flash { 0%, 71% { opacity: 0; } 74% { opacity: 1; } 86%, 100% { opacity: 0; } }
+      @media (prefers-reduced-motion: reduce) {
+        .pointer, .ring, .caret, .before, .flash { display: none; }
+        .picked, .sent, .chip1, .chip2, .chip3, .reply, .after { animation: none; opacity: 1; transform: none; }
+        .typing { animation: none; transform: scaleX(0); }
+      }
+    </style>
+  </defs>
+
+  <rect width="1200" height="560" rx="18" fill="#0E0E10"/>
+  <!-- The window -->
+  <rect x="20" y="20" width="1160" height="520" rx="12" fill="#1B1B1F" stroke="#2C2C32"/>
+  <circle cx="42" cy="38" r="5.5" fill="#3A3A40"/><circle cx="60" cy="38" r="5.5" fill="#3A3A40"/><circle cx="78" cy="38" r="5.5" fill="#3A3A40"/>
+  <text x="600" y="43" font-size="13" fill="#8C8A84" text-anchor="middle">VS Code — aster</text>
+  <line x1="20" y1="56" x2="1180" y2="56" stroke="#2C2C32"/>
+
+  <!-- Code editor -->
+  <rect x="20" y="56" width="400" height="484" fill="#17171A"/>
+  <rect x="20" y="56" width="168" height="32" fill="#1F1F23"/>
+  <text x="36" y="77" font-size="12.5" fill="#D9D7D0">launch-brief.html</text>
+  <g class="picked"><rect x="20" y="215" width="400" height="66" fill="#E44D26" fill-opacity="0.16"/><rect x="20" y="215" width="3" height="66" fill="#E44D26"/></g>
+  <g class="mono" font-size="12.5">
+    <text x="34" y="118" fill="#55534E">46</text><text x="66" y="118" fill="#A9A79F">&lt;h2&gt;What ships first&lt;/h2&gt;</text>
+    <text x="34" y="140" fill="#55534E">47</text><text x="66" y="140" fill="#A9A79F">&lt;section class="features"&gt;</text>
+    <text x="34" y="162" fill="#55534E">48</text><text x="66" y="162" fill="#A9A79F">  &lt;div class="feature"&gt;</text>
+    <text x="34" y="184" fill="#55534E">49</text><text x="66" y="184" fill="#A9A79F">    &lt;h3&gt;Offline sync&lt;/h3&gt; …</text>
+    <text x="34" y="206" fill="#55534E">50</text><text x="66" y="206" fill="#A9A79F">  &lt;/div&gt;</text>
+    <text x="34" y="228" fill="#55534E">51</text><text x="66" y="228" fill="#E8E6E0">  &lt;div class="feature"&gt;</text>
+    <text x="34" y="250" fill="#55534E">52</text>
+    <rect class="flash" x="60" y="236" width="340" height="20" rx="3" fill="#30A46C" fill-opacity="0.3"/>
+    <text class="before" x="66" y="250" fill="#E8E6E0">    &lt;h3&gt;Shared spaces&lt;/h3&gt; …</text>
+    <text class="after" x="66" y="250" fill="#8FE0B5">    &lt;h3&gt;Spaces&lt;/h3&gt; …</text>
+    <text x="34" y="272" fill="#55534E">53</text><text x="66" y="272" fill="#E8E6E0">  &lt;/div&gt;</text>
+    <text x="34" y="294" fill="#55534E">54</text><text x="66" y="294" fill="#A9A79F">  &lt;div class="feature"&gt;</text>
+    <text x="34" y="316" fill="#55534E">55</text><text x="66" y="316" fill="#A9A79F">    &lt;h3&gt;Faster editor&lt;/h3&gt; …</text>
+    <text x="34" y="338" fill="#55534E">56</text><text x="66" y="338" fill="#A9A79F">  &lt;/div&gt;</text>
+    <text x="34" y="360" fill="#55534E">57</text><text x="66" y="360" fill="#A9A79F">&lt;/section&gt;</text>
+  </g>
+
+  <!-- The visual editor -->
+  <rect x="420" y="56" width="370" height="484" fill="#202024"/>
+  <line x1="420" y1="56" x2="420" y2="540" stroke="#2C2C32"/>
+  <rect x="420" y="56" width="168" height="32" fill="#26262B"/>
+  <g transform="translate(434 66) scale(0.12)"><path fill="#E44D26" d="M0 0H44V18H20V82H44V100H0Z M56 0H100V100H56V82H80V18H56Z M50 34H66V82H50Z"/></g>
+  <text x="454" y="77" font-size="12.5" fill="#D9D7D0">Visual editor</text>
+  <rect x="436" y="104" width="338" height="420" rx="8" fill="#FAF8F3"/>
+  <text x="456" y="134" font-size="9.5" font-weight="700" fill="#E4572E" letter-spacing="1.2">LAUNCH BRIEF · Q3</text>
+  <text x="456" y="162" font-size="21" font-weight="800" fill="#16181D">Aster 2.0 is ready.</text>
+  <rect x="456" y="176" width="270" height="7" rx="3.5" fill="#D7D3CA"/><rect x="456" y="190" width="200" height="7" rx="3.5" fill="#D7D3CA"/>
+  <g fill="#fff" stroke="#E8E4DB">
+    <rect x="456" y="214" width="92" height="62" rx="8"/><rect x="556" y="214" width="92" height="62" rx="8"/><rect x="656" y="214" width="98" height="62" rx="8"/>
+  </g>
+  <g font-weight="800" font-size="17" fill="#16181D"><text x="466" y="258">1,284</text><text x="566" y="258">86%</text><text x="666" y="258">99.7%</text></g>
+  <text x="456" y="306" font-size="13" font-weight="700" fill="#16181D">What ships first</text>
+  <g fill="#fff" stroke="#E8E4DB">
+    <rect x="456" y="320" width="92" height="96" rx="8"/><rect x="556" y="320" width="92" height="96" rx="8"/><rect x="656" y="320" width="98" height="96" rx="8"/>
+  </g>
+  <g fill="#FDEBE4"><rect x="466" y="332" width="20" height="20" rx="5"/><rect x="566" y="332" width="20" height="20" rx="5"/><rect x="666" y="332" width="20" height="20" rx="5"/></g>
+  <g font-size="10.5" font-weight="700" fill="#16181D"><text x="466" y="372">Offline sync</text><text class="before" x="566" y="372">Shared spaces</text><text class="after" x="566" y="372">Spaces</text><text x="666" y="372">Faster editor</text></g>
+  <g fill="#D7D3CA"><rect x="466" y="382" width="70" height="5" rx="2.5"/><rect x="466" y="393" width="52" height="5" rx="2.5"/><rect x="566" y="382" width="70" height="5" rx="2.5"/><rect x="566" y="393" width="52" height="5" rx="2.5"/><rect x="666" y="382" width="76" height="5" rx="2.5"/><rect x="666" y="393" width="56" height="5" rx="2.5"/></g>
+  <g class="picked">
+    <rect x="556" y="320" width="92" height="96" rx="8" fill="#E44D26" fill-opacity="0.08" stroke="#E44D26" stroke-width="2"/>
+    <g fill="#FAF8F3" stroke="#E44D26" stroke-width="1.6"><circle cx="556" cy="320" r="3.5"/><circle cx="648" cy="320" r="3.5"/><circle cx="556" cy="416" r="3.5"/><circle cx="648" cy="416" r="3.5"/></g>
+    <rect x="556" y="302" width="64" height="15" rx="4" fill="#E44D26"/>
+    <text x="561" y="313" font-size="9.5" font-weight="700" fill="#fff">div.feature</text>
+  </g>
+  <text x="456" y="450" font-size="10.5" fill="#8C8A84">Pick on the page: its lines are marked in the code.</text>
+
+  <!-- Claude Code -->
+  <rect x="790" y="56" width="390" height="484" fill="#19191C"/>
+  <line x1="790" y1="56" x2="790" y2="540" stroke="#2C2C32"/>
+  <text x="806" y="78" font-size="12.5" font-weight="600" fill="#D9D7D0">Claude Code</text>
+  <line x1="790" y1="92" x2="1180" y2="92" stroke="#2C2C32"/>
+
+  <g class="sent">
+    <rect x="890" y="108" width="274" height="34" rx="10" fill="#2A2A30"/>
+    <text x="904" y="130" font-size="13" fill="#F4F2EC">Make this card's title shorter.</text>
+  </g>
+  <text class="chip1" x="806" y="166" font-size="10.5" fill="#8C8A84">Attached by OmniHTML, before the message is sent:</text>
+  <g class="chip1"><rect x="806" y="176" width="240" height="24" rx="6" fill="#2B1C17" stroke="#5A2E20"/><text x="816" y="192" font-size="11" fill="#F2B8A5">▣ picked · launch-brief.html, lines 51–53</text></g>
+  <g class="chip2"><rect x="806" y="206" width="252" height="24" rx="6" fill="#1E2621" stroke="#2F4A39"/><text x="816" y="222" font-size="11" fill="#A6DDBC">✎ changed by hand · the &lt;h1&gt;, line 12</text></g>
+  <g class="chip3"><rect x="806" y="236" width="232" height="24" rx="6" fill="#26221A" stroke="#4A3F25"/><text x="816" y="252" font-size="11" fill="#E8D49A">◆ note on the card · “one word”</text></g>
+
+  <g class="reply">
+    <circle cx="815" cy="292" r="7" fill="#D97757"/>
+    <text x="830" y="296" font-size="13" fill="#F4F2EC">Shortened it to “Spaces” on line 52,</text>
+    <text x="830" y="315" font-size="13" fill="#F4F2EC">and kept your new heading as it is.</text>
+  </g>
+
+  <rect x="806" y="470" width="358" height="46" rx="10" fill="#222227" stroke="#33333A"/>
+  <text x="822" y="499" font-size="13" fill="#5F5D58">Ask Claude…</text>
+  <rect x="806" y="472" width="358" height="42" rx="10" fill="#222227" class="caret" opacity="0"/>
+  <g clip-path="url(#typed)"><text x="826" y="499" font-size="13" fill="#F4F2EC">Make this card's title shorter.</text></g>
+
+  <!-- The pointer -->
+  <circle class="ring" cx="612" cy="372" r="16" fill="none" stroke="#E44D26" stroke-width="2.5"/>
+  <g class="pointer"><path d="M0 0 L0 24 L6 18.5 L10 27.5 L14 25.8 L10.2 17 L18.5 17 Z" fill="#111" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/></g>
+</svg>

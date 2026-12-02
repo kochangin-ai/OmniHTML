@@ -1,0 +1,470 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>사내 문서 검색 챗봇 구현 계획서</title>
+<style>
+:root{
+  --bg:#f7f7f5; --surface:#ffffff; --text:#1d1f23; --muted:#5d636e; --line:#e3e4e8;
+  --accent:#2f5bd3; --accent-soft:#e8eefc; --ok:#1f7a4d; --ok-soft:#e3f3ea;
+  --warn:#a35b00; --warn-soft:#fdf0dc; --bad:#b3261e; --bad-soft:#fbe5e3;
+  --code:#f0f1f4;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#15171b; --surface:#1d2026; --text:#e7e8eb; --muted:#9aa0ab; --line:#2e323a;
+    --accent:#7d9ff5; --accent-soft:#232c45; --ok:#5fc796; --ok-soft:#1c3328;
+    --warn:#f0b056; --warn-soft:#3a2d17; --bad:#f08a82; --bad-soft:#3d201e; --code:#262a31;
+  }
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+  font-family:"Pretendard","Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;
+  line-height:1.65;font-size:15.5px}
+.wrap{max-width:980px;margin:0 auto;padding:40px 16px 80px}
+header.doc{border-bottom:2px solid var(--text);padding-bottom:20px;margin-bottom:8px}
+.eyebrow{font-size:13px;color:var(--accent);font-weight:700;letter-spacing:.04em}
+h1{font-size:30px;line-height:1.3;margin:6px 0 14px}
+.meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px 20px;font-size:13.5px;color:var(--muted)}
+.meta b{color:var(--text);font-weight:600;display:block}
+nav.toc{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 18px;margin:24px 0;font-size:14px}
+nav.toc ol{margin:6px 0 0;padding-left:20px;columns:2;column-gap:32px}
+nav.toc a{color:var(--text);text-decoration:none}
+nav.toc a:hover{color:var(--accent)}
+section{margin-top:44px}
+h2{font-size:22px;margin:0 0 14px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+h2 .n{color:var(--accent);margin-right:8px}
+h3{font-size:16.5px;margin:22px 0 8px}
+p{margin:8px 0}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:12px}
+.kpi .card b{display:block;font-size:22px;color:var(--accent)}
+.kpi .card span{font-size:13.5px;color:var(--muted)}
+ul{padding-left:20px;margin:6px 0}
+li{margin:3px 0}
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:14px;min-width:640px}
+th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{background:var(--code);font-weight:600;white-space:nowrap}
+tr:last-child td{border-bottom:none}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.t-h{background:var(--bad-soft);color:var(--bad)}
+.t-m{background:var(--warn-soft);color:var(--warn)}
+.t-l{background:var(--ok-soft);color:var(--ok)}
+.t-a{background:var(--accent-soft);color:var(--accent)}
+.diagram{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px;overflow-x:auto}
+.diagram svg{display:block;width:100%;min-width:720px;height:auto}
+.note{font-size:13.5px;color:var(--muted)}
+.callout{border-left:4px solid var(--accent);background:var(--accent-soft);padding:12px 16px;border-radius:0 8px 8px 0;margin:14px 0}
+/* gantt */
+.gantt{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px;overflow-x:auto}
+.g-inner{min-width:720px}
+.g-row{display:grid;grid-template-columns:190px 1fr;align-items:center;min-height:34px}
+.g-label{font-size:13.5px;font-weight:600;padding-right:10px}
+.g-track{position:relative;height:22px;background:repeating-linear-gradient(90deg,transparent 0,transparent calc(100%/5 - 1px),var(--line) calc(100%/5 - 1px),var(--line) calc(100%/5))}
+.g-bar{position:absolute;top:2px;height:18px;border-radius:5px;background:var(--accent);color:#fff;font-size:11.5px;padding:0 6px;line-height:18px;white-space:nowrap;overflow:hidden}
+.g-bar.pilot{background:var(--ok)}
+.g-bar.ms{background:var(--warn)}
+.g-head{display:grid;grid-template-columns:190px 1fr;font-size:12.5px;color:var(--muted);margin-bottom:4px}
+.g-months{display:grid;grid-template-columns:repeat(5,1fr)}
+.g-months div{padding-left:4px}
+.decision{border:1px solid var(--line);border-radius:10px;background:var(--surface);padding:16px 18px;margin-bottom:12px}
+.decision h3{margin:0 0 6px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.decision .row{display:grid;grid-template-columns:90px 1fr;gap:4px 12px;font-size:14px;margin-top:6px}
+.decision .row dt{color:var(--muted);font-weight:600}
+.decision .row dd{margin:0}
+.check{margin-top:10px;font-size:13.5px;color:var(--muted)}
+.check label{margin-right:14px;white-space:nowrap}
+footer{margin-top:56px;padding-top:16px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+@media (max-width:640px){
+  h1{font-size:24px} nav.toc ol{columns:1}
+  .decision .row{grid-template-columns:1fr}
+}
+@media print{
+  body{background:#fff} .wrap{padding:0} .card,.tbl,.diagram,.gantt,.decision{break-inside:avoid}
+  nav.toc{display:none}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="doc">
+  <div class="eyebrow">구현 계획서 · 검토용 초안 v0.1</div>
+  <h1>사내 문서 검색 챗봇 도입 프로젝트</h1>
+  <div class="meta">
+    <div><b>작성일</b>2026년 10월 30일</div>
+    <div><b>예상 기간</b>2026.11.02 – 2027.03.26 (약 21주)</div>
+    <div><b>상태</b>팀 검토 중</div>
+    <div><b>검토 요청 기한</b>2026년 11월 6일(금)</div>
+  </div>
+</header>
+
+<nav class="toc">
+  <strong>목차</strong>
+  <ol>
+    <li><a href="#bg">배경과 목표</a></li>
+    <li><a href="#arch">시스템 구성도</a></li>
+    <li><a href="#schedule">단계별 일정</a></li>
+    <li><a href="#roles">역할 분담</a></li>
+    <li><a href="#risks">리스크와 대응 방안</a></li>
+    <li><a href="#decisions">결정이 필요한 사항</a></li>
+  </ol>
+</nav>
+
+<!-- 1. 배경과 목표 -->
+<section id="bg">
+  <h2><span class="n">1</span>배경과 목표</h2>
+
+  <h3>배경</h3>
+  <div class="grid2">
+    <div class="card">
+      <strong>문서가 흩어져 있다</strong>
+      <p>사내 규정, 업무 매뉴얼, 기술 문서, 회의록이 그룹웨어·위키·공유 드라이브·메일 첨부 등 여러 곳에 나뉘어 있어, 필요한 문서가 어디 있는지 아는 사람에게 묻는 것이 가장 빠른 방법이 되어 있습니다.</p>
+    </div>
+    <div class="card">
+      <strong>키워드 검색의 한계</strong>
+      <p>기존 검색은 정확한 단어를 알아야 결과가 나오고, 결과가 나와도 긴 문서를 열어 직접 답을 찾아야 합니다. "출장비 정산 기한이 언제야?" 같은 질문에 바로 답하지 못합니다.</p>
+    </div>
+    <div class="card">
+      <strong>반복 문의 부담</strong>
+      <p>인사·총무·IT 지원 부서에 같은 질문이 반복해서 들어오며, 담당자의 시간이 단순 안내에 쓰이고 있습니다.</p>
+    </div>
+    <div class="card">
+      <strong>생성형 AI 활용 요구</strong>
+      <p>직원들이 외부 AI 서비스에 사내 정보를 입력하는 사례가 생기고 있어, 보안이 통제된 사내 대안이 필요합니다.</p>
+    </div>
+  </div>
+
+  <h3>목표</h3>
+  <p>사내 문서를 근거로 자연어 질문에 답하고, <strong>답변마다 출처 문서를 함께 보여주는</strong> 검색 챗봇을 구축합니다. 직원은 자신이 열람 권한을 가진 문서 안에서만 답을 받습니다.</p>
+
+  <div class="kpi">
+    <div class="card"><b>80% 이상</b><span>파일럿 평가셋 기준 답변 정확도(근거 문서 일치)</span></div>
+    <div class="card"><b>3초 이내</b><span>첫 응답 토큰까지 걸리는 시간(p90)</span></div>
+    <div class="card"><b>30% 감소</b><span>파일럿 부서 반복 문의 건수(도입 전 4주 대비)</span></div>
+    <div class="card"><b>0건</b><span>권한 없는 문서 내용 노출</span></div>
+  </div>
+  <p class="note">※ 수치는 초안입니다. 6장 결정사항 D-7에서 확정합니다.</p>
+
+  <h3>범위</h3>
+  <div class="grid2">
+    <div class="card">
+      <strong>포함</strong>
+      <ul>
+        <li>1차 대상 문서: 사내 규정·제도, 업무 매뉴얼, IT 가이드, 사내 위키</li>
+        <li>웹 기반 챗봇 화면 + 사내 메신저 연동(결정 D-5에 따름)</li>
+        <li>SSO 로그인 및 문서별 접근 권한 반영</li>
+        <li>답변 출처 표시, 피드백(좋아요/싫어요) 수집</li>
+        <li>관리자용 색인 현황·사용 통계 화면</li>
+      </ul>
+    </div>
+    <div class="card">
+      <strong>제외(이번 단계)</strong>
+      <ul>
+        <li>메일 본문, 개인 드라이브, 결재 문서</li>
+        <li>문서 작성·수정 등 업무 실행 기능</li>
+        <li>외부 고객 대상 서비스</li>
+        <li>스캔 이미지 문서의 대규모 OCR (필요 시 2차)</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 2. 시스템 구성도 -->
+<section id="arch">
+  <h2><span class="n">2</span>시스템 구성도</h2>
+  <p>검색 증강 생성(RAG) 방식입니다. 문서를 미리 잘게 나눠 색인해 두고, 질문이 들어오면 관련 문단을 찾은 뒤 그 문단만 근거로 LLM이 답을 작성합니다.</p>
+
+  <div class="diagram">
+  <svg viewBox="0 0 900 470" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="시스템 구성도">
+    <style>
+      .bx{fill:var(--surface);stroke:var(--line);stroke-width:1.5}
+      .bxa{fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5}
+      .bxo{fill:var(--ok-soft);stroke:var(--ok);stroke-width:1.5}
+      .bxw{fill:var(--warn-soft);stroke:var(--warn);stroke-width:1.5}
+      .zone{fill:none;stroke:var(--muted);stroke-dasharray:5 4;stroke-width:1}
+      .tt{fill:var(--text);font-size:13.5px;font-weight:600}
+      .ts{fill:var(--muted);font-size:11.5px}
+      .zl{fill:var(--muted);font-size:12px;font-weight:700}
+      .ln{stroke:var(--muted);stroke-width:1.5;fill:none;marker-end:url(#ar)}
+      .lq{stroke:var(--accent);stroke-width:1.8;fill:none;marker-end:url(#arq)}
+    </style>
+    <defs>
+      <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--muted)"/></marker>
+      <marker id="arq" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--accent)"/></marker>
+    </defs>
+
+    <!-- zones -->
+    <rect class="zone" x="10" y="20" width="180" height="430" rx="10"/>
+    <text class="zl" x="22" y="40">문서 원천</text>
+    <rect class="zone" x="210" y="20" width="250" height="430" rx="10"/>
+    <text class="zl" x="222" y="40">색인 파이프라인 (배치)</text>
+    <rect class="zone" x="480" y="20" width="410" height="430" rx="10"/>
+    <text class="zl" x="492" y="40">질의응답 서비스 (실시간)</text>
+
+    <!-- sources -->
+    <rect class="bx" x="25" y="60" width="150" height="50" rx="8"/><text class="tt" x="40" y="82">그룹웨어 게시판</text><text class="ts" x="40" y="99">규정·공지</text>
+    <rect class="bx" x="25" y="125" width="150" height="50" rx="8"/><text class="tt" x="40" y="147">사내 위키</text><text class="ts" x="40" y="164">매뉴얼·가이드</text>
+    <rect class="bx" x="25" y="190" width="150" height="50" rx="8"/><text class="tt" x="40" y="212">공유 드라이브</text><text class="ts" x="40" y="229">PDF·DOCX·PPTX</text>
+    <rect class="bx" x="25" y="255" width="150" height="50" rx="8"/><text class="tt" x="40" y="277">권한 정보</text><text class="ts" x="40" y="294">조직도·ACL</text>
+
+    <!-- pipeline -->
+    <rect class="bx" x="225" y="60" width="220" height="50" rx="8"/><text class="tt" x="240" y="82">① 커넥터 · 수집</text><text class="ts" x="240" y="99">증분 동기화(변경분만)</text>
+    <rect class="bx" x="225" y="125" width="220" height="50" rx="8"/><text class="tt" x="240" y="147">② 파싱 · 정제</text><text class="ts" x="240" y="164">텍스트·표 추출, 개인정보 마스킹</text>
+    <rect class="bx" x="225" y="190" width="220" height="50" rx="8"/><text class="tt" x="240" y="212">③ 청킹 · 메타데이터</text><text class="ts" x="240" y="229">문단 분할, 권한·출처·버전 태그</text>
+    <rect class="bx" x="225" y="255" width="220" height="50" rx="8"/><text class="tt" x="240" y="277">④ 임베딩 생성</text><text class="ts" x="240" y="294">한국어 지원 임베딩 모델</text>
+
+    <rect class="bxw" x="225" y="350" width="220" height="70" rx="8"/><text class="tt" x="240" y="374">검색 인덱스</text><text class="ts" x="240" y="392">벡터 DB + 키워드(BM25)</text><text class="ts" x="240" y="408">하이브리드 검색</text>
+
+    <path class="ln" d="M175 85 H225"/>
+    <path class="ln" d="M175 150 H200 V85 H225"/>
+    <path class="ln" d="M175 215 H200 V85"/>
+    <path class="ln" d="M175 280 H205 V215 H225"/>
+    <path class="ln" d="M335 110 V125"/>
+    <path class="ln" d="M335 175 V190"/>
+    <path class="ln" d="M335 240 V255"/>
+    <path class="ln" d="M335 305 V350"/>
+
+    <!-- service -->
+    <rect class="bxa" x="495" y="60" width="180" height="50" rx="8"/><text class="tt" x="510" y="82">사용자 채널</text><text class="ts" x="510" y="99">웹 챗봇 · 메신저 봇</text>
+    <rect class="bx" x="700" y="60" width="175" height="50" rx="8"/><text class="tt" x="715" y="82">SSO 인증</text><text class="ts" x="715" y="99">사용자·부서 식별</text>
+
+    <rect class="bxa" x="495" y="140" width="380" height="50" rx="8"/><text class="tt" x="510" y="162">API 게이트웨이 · 오케스트레이터</text><text class="ts" x="510" y="179">질문 정제, 대화 맥락 관리, 요청 제한</text>
+
+    <rect class="bx" x="495" y="220" width="180" height="64" rx="8"/><text class="tt" x="510" y="243">권한 필터 검색</text><text class="ts" x="510" y="260">내가 볼 수 있는 문서만</text><text class="ts" x="510" y="275">재순위화(Rerank)</text>
+    <rect class="bxo" x="700" y="220" width="175" height="64" rx="8"/><text class="tt" x="715" y="243">LLM</text><text class="ts" x="715" y="260">근거 기반 답변 생성</text><text class="ts" x="715" y="275">출처 인용 강제</text>
+
+    <rect class="bx" x="495" y="315" width="180" height="50" rx="8"/><text class="tt" x="510" y="337">가드레일</text><text class="ts" x="510" y="354">민감정보·근거없음 차단</text>
+    <rect class="bx" x="700" y="315" width="175" height="50" rx="8"/><text class="tt" x="715" y="337">로그 · 피드백 저장소</text><text class="ts" x="715" y="354">질의·답변·평점</text>
+
+    <rect class="bx" x="495" y="385" width="380" height="50" rx="8"/><text class="tt" x="510" y="407">관리자 콘솔 · 모니터링</text><text class="ts" x="510" y="424">색인 현황, 품질 대시보드, 비용, 장애 알림</text>
+
+    <path class="lq" d="M675 85 H700"/>
+    <path class="lq" d="M585 110 V140"/>
+    <path class="lq" d="M585 190 V220"/>
+    <path class="lq" d="M675 252 H700"/>
+    <path class="lq" d="M787 220 V190"/>
+    <path class="ln" d="M445 385 H470 V252 H495"/>
+    <path class="ln" d="M585 284 V315"/>
+    <path class="ln" d="M787 284 V315"/>
+    <path class="ln" d="M787 365 V385"/>
+  </svg>
+  </div>
+
+  <h3>질문 하나가 처리되는 흐름</h3>
+  <ol>
+    <li>직원이 웹 또는 메신저에서 질문 → SSO로 사용자와 소속 부서 확인</li>
+    <li>오케스트레이터가 대화 맥락을 반영해 검색용 질의로 정리</li>
+    <li>검색 인덱스에서 <strong>해당 사용자가 열람 가능한 문서만</strong> 대상으로 하이브리드 검색 후 상위 문단 재순위화</li>
+    <li>LLM이 찾은 문단만 근거로 답변 작성, 각 문장에 출처 링크 첨부</li>
+    <li>가드레일이 근거 없는 답변·민감정보를 걸러내고, 근거가 부족하면 "찾지 못했다"고 답하고 담당 부서 안내</li>
+    <li>질의·답변·피드백은 로그로 남겨 품질 개선과 감사에 사용</li>
+  </ol>
+
+  <div class="callout"><strong>설계 원칙:</strong> 권한 필터는 LLM 단계가 아니라 <strong>검색 단계</strong>에서 적용합니다. LLM에 권한 없는 문단이 아예 전달되지 않아야 노출을 원천 차단할 수 있습니다.</div>
+</section>
+
+<!-- 3. 일정 -->
+<section id="schedule">
+  <h2><span class="n">3</span>단계별 일정</h2>
+
+  <div class="gantt">
+    <div class="g-inner">
+      <div class="g-head"><div></div><div class="g-months"><div>11월</div><div>12월</div><div>1월</div><div>2월</div><div>3월</div></div></div>
+      <!-- 5 months ≈ 21.5 weeks; 1 week ≈ 4.6% -->
+      <div class="g-row"><div class="g-label">0. 착수 · 요구사항</div><div class="g-track"><div class="g-bar" style="left:0%;width:9.3%">2주</div></div></div>
+      <div class="g-row"><div class="g-label">1. 데이터 파이프라인</div><div class="g-track"><div class="g-bar" style="left:9.3%;width:14%">3주</div></div></div>
+      <div class="g-row"><div class="g-label">2. 검색·답변 엔진</div><div class="g-track"><div class="g-bar" style="left:18.6%;width:23.3%">5주(일부 병행)</div></div></div>
+      <div class="g-row"><div class="g-label">3. 화면 · 연동 · 보안</div><div class="g-track"><div class="g-bar" style="left:23.3%;width:23.3%">5주</div></div></div>
+      <div class="g-row"><div class="g-label">4. 파일럿</div><div class="g-track"><div class="g-bar pilot" style="left:46.5%;width:18.6%">4주</div></div></div>
+      <div class="g-row"><div class="g-label">5. 전사 확대</div><div class="g-track"><div class="g-bar pilot" style="left:65.1%;width:18.6%">4주(설 연휴 포함)</div></div></div>
+      <div class="g-row"><div class="g-label">6. 안정화 · 이관</div><div class="g-track"><div class="g-bar" style="left:83.7%;width:16.3%">3주</div></div></div>
+    </div>
+  </div>
+
+  <div class="tbl" style="margin-top:14px">
+  <table>
+    <thead><tr><th>단계</th><th>기간</th><th>주요 작업</th><th>산출물 · 완료 기준</th></tr></thead>
+    <tbody>
+      <tr><td><strong>0. 착수 · 요구사항</strong></td><td>11/02 – 11/13<br>(2주)</td>
+        <td>이해관계자 인터뷰, 1차 대상 문서 목록화, 파일럿 부서 선정, 6장 결정사항 확정, 평가용 질문셋(200문항) 수집 시작</td>
+        <td>요구사항 정의서, 문서 인벤토리, 결정 기록<br><span class="tag t-a">M1 착수 보고 11/13</span></td></tr>
+      <tr><td><strong>1. 데이터 파이프라인</strong></td><td>11/16 – 12/04<br>(3주)</td>
+        <td>소스별 커넥터 개발, 파싱·청킹 규칙 정의, 개인정보 마스킹, 권한(ACL) 매핑, 증분 동기화</td>
+        <td>1차 대상 문서 95% 이상 색인, 권한 매핑 검증 리포트</td></tr>
+      <tr><td><strong>2. 검색·답변 엔진</strong></td><td>11/30 – 01/01<br>(5주)</td>
+        <td>임베딩·검색 방식 비교 실험, 재순위화, 프롬프트 설계, 출처 인용, 근거 부족 시 응답 처리, 자동 평가 체계</td>
+        <td>평가셋 정확도 75% 이상(파일럿 진입 기준)<br><span class="tag t-a">M2 내부 데모 12/18</span></td></tr>
+      <tr><td><strong>3. 화면 · 연동 · 보안</strong></td><td>12/07 – 01/08<br>(5주)</td>
+        <td>웹 챗 화면, 메신저 봇, SSO 연동, 관리자 콘솔, 로그·모니터링, 보안 취약점 점검, 권한 침투 테스트</td>
+        <td>보안 점검 통과, 부하 테스트(동시 200명) 통과<br><span class="tag t-a">M3 파일럿 Go/No-Go 01/08</span></td></tr>
+      <tr><td><strong>4. 파일럿</strong></td><td>01/11 – 02/05<br>(4주)</td>
+        <td>2~3개 부서 약 150명 대상 운영, 주간 품질 리뷰, 오답 사례 분석 후 문서·프롬프트 개선, 사용자 설문</td>
+        <td>정확도 80%, 만족도 4.0/5 이상, 권한 노출 0건<br><span class="tag t-a">M4 전사 확대 Go/No-Go 02/05</span></td></tr>
+      <tr><td><strong>5. 전사 확대</strong></td><td>02/08 – 03/05<br>(4주)</td>
+        <td>부서별 순차 오픈, 사용 안내·교육, 헬프데스크 FAQ 연계. 설 연휴(2/6–2/9 전후)를 고려해 실제 오픈은 2/10 이후</td>
+        <td>전 직원 사용 가능, 장애 대응 체계 가동<br><span class="tag t-a">M5 전사 오픈</span></td></tr>
+      <tr><td><strong>6. 안정화 · 이관</strong></td><td>03/08 – 03/26<br>(3주)</td>
+        <td>성능·비용 최적화, 운영 매뉴얼 작성, 운영 조직 인수인계, 2차 범위(추가 문서 소스) 계획</td>
+        <td>운영 이관 완료, 프로젝트 결과 보고<br><span class="tag t-a">M6 종료 03/26</span></td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="note">※ 2단계와 3단계는 일부 병행합니다. 각 Go/No-Go 시점에서 기준 미달 시 다음 단계를 최대 2주 연기하고 원인을 보고합니다.</p>
+</section>
+
+<!-- 4. 역할 -->
+<section id="roles">
+  <h2><span class="n">4</span>역할 분담</h2>
+  <p>담당자 이름은 검토 회의에서 확정합니다. 아래는 필요한 역할과 투입 수준입니다.</p>
+
+  <div class="tbl">
+  <table>
+    <thead><tr><th>역할</th><th>담당(안)</th><th>투입</th><th>주요 책임</th></tr></thead>
+    <tbody>
+      <tr><td><strong>프로젝트 오너(스폰서)</strong></td><td>(미정)</td><td>필요 시</td><td>예산·범위 최종 승인, 부서 간 이견 조정, Go/No-Go 결정</td></tr>
+      <tr><td><strong>PM</strong></td><td>(미정)</td><td>100%</td><td>일정·리스크 관리, 결정사항 추적, 주간 보고, 파일럿 운영 총괄</td></tr>
+      <tr><td><strong>데이터 엔지니어</strong></td><td>(미정) 1명</td><td>100%</td><td>문서 커넥터, 파싱·청킹, 증분 동기화, 권한 매핑</td></tr>
+      <tr><td><strong>AI/LLM 엔지니어</strong></td><td>(미정) 1–2명</td><td>100%</td><td>임베딩·검색·재순위화, 프롬프트, 평가 체계, 품질 개선</td></tr>
+      <tr><td><strong>백엔드 개발자</strong></td><td>(미정) 1명</td><td>100%</td><td>API·오케스트레이터, SSO, 로그, 관리자 기능</td></tr>
+      <tr><td><strong>프론트엔드 개발자</strong></td><td>(미정) 1명</td><td>50% → 3단계 100%</td><td>웹 챗 화면, 메신저 봇 UI, 관리자 콘솔</td></tr>
+      <tr><td><strong>인프라 / 클라우드</strong></td><td>인프라팀 (미정)</td><td>30%</td><td>환경 구성, 네트워크·배포, 모니터링, 비용 관리</td></tr>
+      <tr><td><strong>정보보호 담당</strong></td><td>보안팀 (미정)</td><td>20%</td><td>보안 요구사항, 개인정보 영향 검토, 취약점·권한 테스트 승인</td></tr>
+      <tr><td><strong>문서 오너</strong></td><td>인사·총무·IT 등 부서별 1명</td><td>10%</td><td>대상 문서 선정, 구버전 정리, 오답 원인이 문서일 때 수정</td></tr>
+      <tr><td><strong>파일럿 대표 사용자</strong></td><td>파일럿 부서별 2–3명</td><td>5%</td><td>평가 질문 제공, 피드백, 주간 리뷰 참여</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h3>주요 의사결정 책임(RACI 요약)</h3>
+  <div class="tbl">
+  <table>
+    <thead><tr><th>항목</th><th>오너</th><th>PM</th><th>AI/LLM</th><th>데이터</th><th>정보보호</th><th>문서 오너</th></tr></thead>
+    <tbody>
+      <tr><td>대상 문서 범위</td><td>A</td><td>R</td><td>C</td><td>C</td><td>C</td><td>R</td></tr>
+      <tr><td>LLM·검색 기술 선택</td><td>A</td><td>C</td><td>R</td><td>C</td><td>C</td><td>I</td></tr>
+      <tr><td>권한 모델 · 보안 기준</td><td>I</td><td>C</td><td>C</td><td>R</td><td>A</td><td>I</td></tr>
+      <tr><td>파일럿 · 전사 확대 Go/No-Go</td><td>A</td><td>R</td><td>C</td><td>C</td><td>C</td><td>I</td></tr>
+      <tr><td>답변 품질 기준</td><td>A</td><td>R</td><td>R</td><td>I</td><td>I</td><td>C</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="note">R 실행 · A 최종 책임 · C 협의 · I 공유</p>
+</section>
+
+<!-- 5. 리스크 -->
+<section id="risks">
+  <h2><span class="n">5</span>리스크와 대응 방안</h2>
+  <div class="tbl">
+  <table>
+    <thead><tr><th>#</th><th>리스크</th><th>영향</th><th>가능성</th><th>대응 방안</th><th>담당</th></tr></thead>
+    <tbody>
+      <tr><td>R1</td><td><strong>권한 없는 문서 내용 노출</strong><br><span class="note">ACL 매핑 누락, 권한 변경 미반영</span></td><td><span class="tag t-h">높음</span></td><td><span class="tag t-m">중간</span></td>
+        <td>검색 단계에서 권한 필터 적용, 권한 변경은 1시간 이내 동기화, 매핑 불확실 문서는 색인 제외(기본 거부), 파일럿 전 권한 침투 테스트</td><td>데이터 / 정보보호</td></tr>
+      <tr><td>R2</td><td><strong>그럴듯한 오답(환각)</strong></td><td><span class="tag t-h">높음</span></td><td><span class="tag t-m">중간</span></td>
+        <td>근거 문단 외 내용 생성 금지, 모든 답변에 출처 표시, 근거 부족 시 "찾지 못함" 응답, 규정·급여 등 고위험 주제는 원문 확인 문구 고정</td><td>AI/LLM</td></tr>
+      <tr><td>R3</td><td><strong>문서 품질 · 최신성 문제</strong><br><span class="note">구버전 중복, 상충되는 규정</span></td><td><span class="tag t-m">중간</span></td><td><span class="tag t-h">높음</span></td>
+        <td>착수 단계에서 문서 오너가 폐기 대상 정리, 최신 버전 우선 가중치, 오답 원인이 문서이면 문서 오너에게 수정 요청 흐름 운영</td><td>문서 오너 / PM</td></tr>
+      <tr><td>R4</td><td><strong>개인정보 · 기밀 정보 외부 전송</strong><br><span class="note">외부 LLM API 사용 시</span></td><td><span class="tag t-h">높음</span></td><td><span class="tag t-l">낮음</span></td>
+        <td>데이터 미학습·미보관 계약 조건 확인, 색인 시 개인정보 마스킹, 기밀 등급 문서는 1차 범위 제외, 개인정보 영향 검토 완료 후 파일럿</td><td>정보보호</td></tr>
+      <tr><td>R5</td><td><strong>운영 비용 초과</strong></td><td><span class="tag t-m">중간</span></td><td><span class="tag t-m">중간</span></td>
+        <td>파일럿 실사용량으로 월 비용 추정 후 확대, 사용자별 요청 한도, 반복 질문 캐싱, 질문 난이도에 따른 모델 분리</td><td>인프라 / PM</td></tr>
+      <tr><td>R6</td><td><strong>사용자 정착 실패</strong></td><td><span class="tag t-m">중간</span></td><td><span class="tag t-m">중간</span></td>
+        <td>자주 쓰는 메신저에 연동, 부서별 자주 묻는 질문 예시 제공, 파일럿 피드백을 2주 단위로 반영, 헬프데스크 응대 시 챗봇 안내</td><td>PM / 프론트엔드</td></tr>
+      <tr><td>R7</td><td><strong>한국어·표·스캔 문서 처리 품질</strong></td><td><span class="tag t-m">중간</span></td><td><span class="tag t-m">중간</span></td>
+        <td>2단계 초반에 한국어 임베딩·파서 비교 실험, 표 구조 보존 파싱, 스캔 문서는 비율 파악 후 2차 범위로 이관 여부 결정</td><td>AI/LLM / 데이터</td></tr>
+      <tr><td>R8</td><td><strong>핵심 인력 부족 · 일정 지연</strong></td><td><span class="tag t-m">중간</span></td><td><span class="tag t-m">중간</span></td>
+        <td>착수 시 인력 확정, 단계별 Go/No-Go에서 범위 조정, 연말·설 연휴를 일정에 반영, 2단계 버퍼 1주</td><td>PM / 오너</td></tr>
+      <tr><td>R9</td><td><strong>특정 벤더 종속</strong></td><td><span class="tag t-l">낮음</span></td><td><span class="tag t-m">중간</span></td>
+        <td>LLM 호출을 추상화 계층으로 분리해 교체 가능하게 설계, 평가셋으로 대체 모델 정기 비교</td><td>AI/LLM</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<!-- 6. 결정 -->
+<section id="decisions">
+  <h2><span class="n">6</span>결정이 필요한 사항</h2>
+  <p>아래 항목은 <strong>착수 단계(11/13) 안에 결정</strong>되어야 일정에 영향이 없습니다. 각 항목에 의견을 남겨 주세요.</p>
+
+  <div class="decision">
+    <h3><span class="tag t-h">D-1</span> LLM 사용 방식 <span class="tag t-a">기한 11/09</span></h3>
+    <dl class="row">
+      <dt>선택지</dt><dd>A. 외부 상용 LLM API (데이터 미보관 계약) · B. 클라우드 전용 환경의 관리형 모델 · C. 오픈 모델 사내 구축(GPU 필요)</dd>
+      <dt>제안</dt><dd>B 또는 A로 시작. 품질과 구축 속도가 높고, C는 GPU 조달·운영 부담이 커서 일정 내 어렵습니다. 추상화 계층으로 나중에 전환 가능하게 설계합니다.</dd>
+      <dt>결정권자</dt><dd>프로젝트 오너 (정보보호 협의)</dd>
+    </dl>
+  </div>
+
+  <div class="decision">
+    <h3><span class="tag t-h">D-2</span> 배포 환경 <span class="tag t-a">기한 11/09</span></h3>
+    <dl class="row">
+      <dt>선택지</dt><dd>A. 퍼블릭 클라우드(국내 리전) · B. 사내 데이터센터 · C. 혼합(색인은 사내, 생성은 클라우드)</dd>
+      <dt>제안</dt><dd>A. D-1과 함께 결정합니다. 보안 정책상 문서 원문이 사외로 나갈 수 없다면 C를 검토합니다.</dd>
+      <dt>결정권자</dt><dd>인프라 · 정보보호</dd>
+    </dl>
+  </div>
+
+  <div class="decision">
+    <h3><span class="tag t-m">D-3</span> 1차 대상 문서 범위 <span class="tag t-a">기한 11/13</span></h3>
+    <dl class="row">
+      <dt>선택지</dt><dd>A. 규정·제도 + IT 가이드만(좁게) · B. A + 사내 위키 전체 · C. B + 공유 드라이브 부서 폴더</dd>
+      <dt>제안</dt><dd>B. 문의가 많고 권한 구조가 단순한 문서부터 시작하고, 공유 드라이브는 권한 정리 후 2차에 추가합니다.</dd>
+      <dt>결정권자</dt><dd>프로젝트 오너 (문서 오너 협의)</dd>
+    </dl>
+  </div>
+
+  <div class="decision">
+    <h3><span class="tag t-m">D-4</span> 접근 권한 모델 <span class="tag t-a">기한 11/13</span></h3>
+    <dl class="row">
+      <dt>선택지</dt><dd>A. 원본 시스템의 문서별 권한 그대로 반영 · B. 전사 공개 문서만 색인 · C. 부서 단위 단순화 권한</dd>
+      <dt>제안</dt><dd>파일럿은 B로 빠르게 시작하고, 전사 확대 전 A로 전환. 권한 노출 리스크를 가장 낮추는 순서입니다.</dd>
+      <dt>결정권자</dt><dd>정보보호</dd>
+    </dl>
+  </div>
+
+  <div class="decision">
+    <h3><span class="tag t-m">D-5</span> 사용자 채널 <span class="tag t-a">기한 11/13</span></h3>
+    <dl class="row">
+      <dt>선택지</dt><dd>A. 웹 챗만 · B. 웹 + 사내 메신저 봇 · C. 웹 + 메신저 + 그룹웨어 위젯</dd>
+      <dt>제안</dt><dd>B. 메신저 연동이 정착률에 가장 큰 영향을 줍니다. 위젯은 2차로 미룹니다.</dd>
+      <dt>결정권자</dt><dd>PM (오너 승인)</dd>
+    </dl>
+  </div>
+
+  <div class="decision">
+    <h3><span class="tag t-m">D-6</span> 예산 상한 <span class="tag t-a">기한 11/13</span></h3>
+    <dl class="row">
+      <dt>필요 결정</dt><dd>구축 예산(인프라·라이선스·외부 지원)과 전사 운영 시 월 사용료 상한</dd>
+      <dt>제안</dt><dd>구축 예산을 먼저 확정하고, 월 운영비는 파일럿 실사용량 기반 추정치로 M4(02/05)에 재승인합니다.</dd>
+      <dt>결정권자</dt><dd>프로젝트 오너</dd>
+    </dl>
+  </div>
+
+  <div class="decision">
+    <h3><span class="tag t-l">D-7</span> 성공 기준 확정 <span class="tag t-a">기한 11/13</span></h3>
+    <dl class="row">
+      <dt>필요 결정</dt><dd>1장의 목표 수치(정확도 80%, 응답 3초, 문의 30% 감소, 노출 0건)를 그대로 쓸지, 측정 방법(평가셋 구성, 문의 건수 집계 기준) 포함 확정</dd>
+      <dt>결정권자</dt><dd>프로젝트 오너 · PM</dd>
+    </dl>
+  </div>
+
+  <div class="decision">
+    <h3><span class="tag t-l">D-8</span> 파일럿 부서 <span class="tag t-a">기한 11/13</span></h3>
+    <dl class="row">
+      <dt>필요 결정</dt><dd>2–3개 부서, 약 150명. 문의를 많이 받는 부서(인사·IT 지원)와 문의를 많이 하는 부서(영업·신규 입사자가 많은 부서)를 섞는 것을 제안합니다.</dd>
+      <dt>결정권자</dt><dd>PM (해당 부서장 동의)</dd>
+    </dl>
+  </div>
+</section>
+
+<footer>
+  검토 의견은 각 섹션 번호(예: R3, D-4)를 붙여 11월 6일(금)까지 PM에게 전달해 주세요. 의견을 반영한 v0.2는 11월 9일 착수 회의에서 공유합니다.
+</footer>
+
+</div>
+</body>
+</html>

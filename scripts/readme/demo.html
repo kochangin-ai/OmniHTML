@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aster 2.0 — launch brief</title>
+<style>
+  :root { --ink: #16181d; --muted: #5d6372; --line: #e8e4db; --accent: #e4572e; --soft: #fdebe4; --bg: #faf8f3; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--ink); background: var(--bg); }
+  .wrap { max-width: 900px; margin: 0 auto; padding: 44px 40px 64px; }
+  .top { display: flex; align-items: center; gap: 10px; }
+  .eyebrow { font-size: 12px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent); }
+  .badge { padding: 3px 10px; border-radius: 999px; background: var(--ink); color: #fff; font-size: 11px; font-weight: 700; letter-spacing: 0.04em; animation: glow 2.4s ease-in-out infinite; }
+  @keyframes glow { 50% { box-shadow: 0 0 0 6px rgb(228 87 46 / 0.28); } }
+  h1 { margin: 12px 0 14px; font-size: 46px; line-height: 1.08; letter-spacing: -0.025em; }
+  .lede { max-width: 620px; margin: 0 0 34px; font-size: 18px; color: var(--muted); }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 40px; }
+  .stat { padding: 20px 22px; border: 1px solid var(--line); border-radius: 14px; background: #fff; }
+  .stat span { font-size: 14px; color: var(--muted); }
+  .stat b { display: block; margin: 4px 0; font-size: 34px; letter-spacing: -0.02em; }
+  .stat em { font-size: 13px; font-style: normal; font-weight: 600; color: #1a8f5a; }
+  h2 { margin: 0 0 14px; font-size: 22px; letter-spacing: -0.01em; }
+  .chart { display: flex; align-items: flex-end; gap: 14px; height: 190px; margin-bottom: 40px; padding: 22px 22px 0; border: 1px solid var(--line); border-radius: 14px; background: #fff; }
+  .chart div { flex: 1; border-radius: 8px 8px 0 0; background: linear-gradient(#f39a72, var(--accent)); }
+  .features { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .feature { padding: 20px; border: 1px solid var(--line); border-radius: 14px; background: #fff; }
+  .feature i { display: grid; place-items: center; width: 38px; height: 38px; margin-bottom: 12px; border-radius: 10px; background: var(--soft); font-style: normal; font-size: 19px; }
+  .feature h3 { margin: 0 0 6px; font-size: 17px; }
+  .feature p { margin: 0; font-size: 14px; color: var(--muted); }
+  footer { margin-top: 40px; padding-top: 18px; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); }
+  @media (max-width: 600px) {
+    .wrap { padding: 28px 20px 48px; }
+    h1 { font-size: 34px; }
+    .stats, .features { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="top"><span class="eyebrow">Launch brief · Q3</span><span class="badge">LIVE</span></div>
+    <h1>Aster 2.0 is ready to ship.</h1>
+    <p class="lede">Offline sync, shared spaces and a faster editor. Here is where the launch stands, and what goes out first.</p>
+  </header>
+
+  <section class="stats">
+    <div class="stat"><span>Beta teams</span><b>1,284</b><em>▲ 31% since July</em></div>
+    <div class="stat"><span>Weekly active</span><b>86%</b><em>▲ 9 pts</em></div>
+    <div class="stat"><span>Crash-free sessions</span><b>99.7%</b><em>▲ 0.4 pts</em></div>
+  </section>
+
+  <h2>Sign-ups by week</h2>
+  <section class="chart" aria-label="Sign-ups by week">
+    <div style="height: 34%"></div><div style="height: 41%"></div><div style="height: 38%"></div><div style="height: 55%"></div>
+    <div style="height: 62%"></div><div style="height: 71%"></div><div style="height: 80%"></div><div style="height: 94%"></div>
+  </section>
+
+  <h2>What ships first</h2>
+  <section class="features">
+    <div class="feature"><i>⚡</i><h3>Offline sync</h3><p>Edits made on a plane merge cleanly when you land.</p></div>
+    <div class="feature"><i>👥</i><h3>Shared spaces</h3><p>One link for the whole team, with roles that make sense.</p></div>
+    <div class="feature"><i>✦</i><h3>Faster editor</h3><p>Opens big documents in half the time it used to.</p></div>
+  </section>
+
+  <footer>Drafted by an AI agent · refined by the launch team</footer>
+</div>
+</body>
+</html>

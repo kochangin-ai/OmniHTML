@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2026년 3분기 사업 실적 보고</title>
+<style>
+  :root{
+    --bg:#f5f6f8; --card:#ffffff; --ink:#1b1f27; --sub:#5b6472; --line:#e3e6eb;
+    --brand:#1f4fd8; --brand-soft:#e8eefc; --accent:#f08a24;
+    --up:#0f8a5f; --down:#d43c3c; --warn:#b7791f;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;
+    line-height:1.6;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1080px;margin:0 auto;padding:40px 24px 64px}
+  header{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;
+    border-bottom:2px solid var(--ink);padding-bottom:18px;margin-bottom:32px}
+  .eyebrow{font-size:13px;font-weight:600;letter-spacing:.08em;color:var(--brand);text-transform:uppercase}
+  h1{margin:4px 0 0;font-size:30px;letter-spacing:-.02em}
+  .meta{font-size:13px;color:var(--sub);text-align:right}
+  h2{font-size:19px;margin:44px 0 14px;display:flex;align-items:center;gap:10px;letter-spacing:-.01em}
+  h2 .no{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:6px;
+    background:var(--ink);color:#fff;font-size:13px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:22px}
+  .summary{font-size:15px;color:var(--ink);background:var(--brand-soft);border-left:4px solid var(--brand);
+    border-radius:8px;padding:16px 20px;margin-bottom:20px}
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+  .kpi .label{font-size:13px;color:var(--sub);font-weight:600}
+  .kpi .value{font-size:30px;font-weight:800;letter-spacing:-.02em;margin:6px 0 4px}
+  .kpi .value small{font-size:15px;font-weight:600;color:var(--sub);margin-left:2px}
+  .kpi .delta{font-size:13px;display:flex;gap:10px;flex-wrap:wrap}
+  .up{color:var(--up);font-weight:700} .down{color:var(--down);font-weight:700}
+  .muted{color:var(--sub)}
+  .chart-head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+  .legend{display:flex;gap:16px;font-size:13px;color:var(--sub)}
+  .legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+  #trend svg{width:100%;height:auto;display:block}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{padding:12px 10px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+  th{font-size:12px;color:var(--sub);font-weight:700;background:#fafbfc;border-bottom:1px solid var(--ink)}
+  th:first-child,td:first-child{text-align:left}
+  tbody tr:hover{background:#fafbfc}
+  tfoot td{font-weight:800;border-top:2px solid var(--ink);border-bottom:none}
+  .bar{display:inline-block;height:8px;border-radius:4px;background:var(--brand);vertical-align:middle;margin-right:8px}
+  .table-wrap{overflow-x:auto}
+  .note{font-size:12px;color:var(--sub);margin-top:10px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .issue{padding:16px 0;border-bottom:1px solid var(--line)}
+  .issue:last-child{border-bottom:none;padding-bottom:0}
+  .issue:first-child{padding-top:0}
+  .tag{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;margin-right:6px;vertical-align:1px}
+  .tag.pos{background:#e3f4ec;color:var(--up)}
+  .tag.neg{background:#fbe6e6;color:var(--down)}
+  .tag.chk{background:#fbf0dc;color:var(--warn)}
+  .issue h3{display:inline;font-size:15px;margin:0}
+  .issue p{margin:6px 0 0;font-size:14px;color:#363c47}
+  .plan-list{list-style:none;padding:0;margin:0;counter-reset:p}
+  .plan-list li{counter-increment:p;position:relative;padding:14px 0 14px 44px;border-bottom:1px solid var(--line)}
+  .plan-list li:last-child{border-bottom:none;padding-bottom:0}
+  .plan-list li:first-child{padding-top:0}
+  .plan-list li::before{content:counter(p);position:absolute;left:0;top:0;width:28px;height:28px;border-radius:50%;
+    background:var(--brand-soft);color:var(--brand);font-weight:800;display:grid;place-items:center;font-size:13px}
+  .plan-list li:not(:first-child)::before{top:14px}
+  .plan-list strong{display:block;font-size:15px}
+  .plan-list span{font-size:14px;color:#363c47}
+  .targets{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:14px}
+  .targets .card{padding:16px 18px}
+  .targets .label{font-size:12px;color:var(--sub);font-weight:600}
+  .targets .value{font-size:22px;font-weight:800;margin-top:2px}
+  footer{margin-top:48px;padding-top:16px;border-top:1px solid var(--line);font-size:12px;color:var(--sub);
+    display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+  @media (max-width:820px){
+    .kpis{grid-template-columns:repeat(2,1fr)}
+    .grid2,.targets{grid-template-columns:1fr}
+    h1{font-size:24px}
+    .meta{text-align:left}
+  }
+  @media print{
+    body{background:#fff}
+    .wrap{padding:0}
+    .card{break-inside:avoid}
+    h2{break-after:avoid}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div>
+      <div class="eyebrow">Quarterly Business Review</div>
+      <h1>2026년 3분기 사업 실적 보고</h1>
+    </div>
+    <div class="meta">
+      OO 주식회사 · 경영기획실<br>
+      대상 기간: 2026.07.01 – 2026.09.30<br>
+      작성일: 2026.10.30
+    </div>
+  </header>
+
+  <!-- 1. 핵심 지표 -->
+  <h2><span class="no">1</span>핵심 지표 요약</h2>
+  <div class="summary">
+    3분기 매출 <strong>1,284억 원</strong>으로 분기 사상 최대치를 기록했으며, 전년 동기 대비 <strong>14.2% 성장</strong>했습니다.
+    클라우드 솔루션 사업부의 고성장과 원가 효율화로 영업이익률은 <strong>13.1%</strong>까지 개선되어 연간 목표 달성 가시성이 높아졌습니다.
+  </div>
+  <div class="kpis">
+    <div class="card kpi">
+      <div class="label">매출액</div>
+      <div class="value">1,284<small>억 원</small></div>
+      <div class="delta"><span>YoY <span class="up">▲14.2%</span></span><span>QoQ <span class="up">▲5.8%</span></span></div>
+    </div>
+    <div class="card kpi">
+      <div class="label">영업이익</div>
+      <div class="value">168<small>억 원</small></div>
+      <div class="delta"><span>YoY <span class="up">▲31.3%</span></span><span>QoQ <span class="up">▲12.0%</span></span></div>
+    </div>
+    <div class="card kpi">
+      <div class="label">영업이익률</div>
+      <div class="value">13.1<small>%</small></div>
+      <div class="delta"><span>YoY <span class="up">▲1.7%p</span></span><span>QoQ <span class="up">▲0.7%p</span></span></div>
+    </div>
+    <div class="card kpi">
+      <div class="label">분기 매출 목표 달성률</div>
+      <div class="value">102.7<small>%</small></div>
+      <div class="delta"><span class="muted">목표 1,250억 원 대비 +34억 원</span></div>
+    </div>
+  </div>
+
+  <!-- 2. 분기별 추이 -->
+  <h2><span class="no">2</span>분기별 실적 추이</h2>
+  <div class="card">
+    <div class="chart-head">
+      <div class="muted" style="font-size:13px">최근 5개 분기 · 단위: 억 원, %</div>
+      <div class="legend">
+        <span><i style="background:var(--brand)"></i>매출액</span>
+        <span><i style="background:#9fb4ee"></i>영업이익</span>
+        <span><i style="background:var(--accent);height:3px;vertical-align:3px"></i>영업이익률(우축)</span>
+      </div>
+    </div>
+    <div id="trend"></div>
+    <p class="note">1분기는 계절적 비수기 영향으로 소폭 감소했으나, 2분기 이후 클라우드 신규 계약 매출 인식이 본격화되며 2개 분기 연속 성장했습니다.</p>
+  </div>
+
+  <!-- 3. 사업부별 실적 -->
+  <h2><span class="no">3</span>사업부별 실적</h2>
+  <div class="card table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>사업부</th>
+          <th>3Q25 매출</th>
+          <th>3Q26 매출</th>
+          <th>YoY</th>
+          <th style="text-align:left;padding-left:20px">매출 비중</th>
+          <th>영업이익</th>
+          <th>영업이익률</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>클라우드 솔루션</td><td>394</td><td>486</td><td class="up">▲23.4%</td>
+          <td style="text-align:left;padding-left:20px"><span class="bar" style="width:76px"></span>37.9%</td><td>82</td><td>16.9%</td></tr>
+        <tr><td>엔터프라이즈 SW</td><td>352</td><td>371</td><td class="up">▲5.4%</td>
+          <td style="text-align:left;padding-left:20px"><span class="bar" style="width:58px"></span>28.9%</td><td>54</td><td>14.6%</td></tr>
+        <tr><td>디지털 커머스</td><td>228</td><td>262</td><td class="up">▲14.9%</td>
+          <td style="text-align:left;padding-left:20px"><span class="bar" style="width:41px"></span>20.4%</td><td>27</td><td>10.3%</td></tr>
+        <tr><td>IT 서비스</td><td>150</td><td>165</td><td class="up">▲10.0%</td>
+          <td style="text-align:left;padding-left:20px"><span class="bar" style="width:26px"></span>12.9%</td><td>5</td><td>3.0%</td></tr>
+      </tbody>
+      <tfoot>
+        <tr><td>합계</td><td>1,124</td><td>1,284</td><td class="up">▲14.2%</td>
+          <td style="text-align:left;padding-left:20px">100%</td><td>168</td><td>13.1%</td></tr>
+      </tfoot>
+    </table>
+    <p class="note">단위: 억 원. 매출 비중은 반올림으로 합계가 100%와 다를 수 있습니다.</p>
+  </div>
+
+  <!-- 4. 주요 이슈 -->
+  <h2><span class="no">4</span>주요 이슈</h2>
+  <div class="card">
+    <div class="issue">
+      <span class="tag pos">성과</span><h3>클라우드 대형 공공 계약 수주</h3>
+      <p>3년 규모 공공기관 클라우드 전환 사업(총 계약액 420억 원)을 수주했습니다. 3분기에 첫 매출 38억 원이 인식되었고, 이 계약이 클라우드 사업부 성장분의 약 40%를 차지했습니다.</p>
+    </div>
+    <div class="issue">
+      <span class="tag pos">성과</span><h3>원가 구조 개선</h3>
+      <p>인프라 통합과 외주 비중 축소로 매출원가율이 전년 동기 대비 2.1%p 낮아졌습니다. 영업이익 증가율(31.3%)이 매출 증가율을 크게 웃돈 주된 요인입니다.</p>
+    </div>
+    <div class="issue">
+      <span class="tag neg">리스크</span><h3>IT 서비스 사업부 수익성 부진</h3>
+      <p>매출은 10% 늘었지만 영업이익률이 3.0%에 머물렀습니다. 저마진 SI 프로젝트 2건의 일정 지연으로 투입 인력이 늘어난 영향이며, 4분기 중 종료될 예정입니다.</p>
+    </div>
+    <div class="issue">
+      <span class="tag chk">점검</span><h3>엔터프라이즈 SW 갱신율 하락</h3>
+      <p>라이선스 갱신율이 91%로 전 분기 대비 3%p 하락했습니다. 일부 중견 고객이 경쟁사 구독형 상품으로 이탈했으며, 구독 전환 프로그램을 통한 대응이 필요합니다.</p>
+    </div>
+  </div>
+
+  <!-- 5. 다음 분기 계획 -->
+  <h2><span class="no">5</span>4분기 계획</h2>
+  <div class="grid2">
+    <div class="card">
+      <ol class="plan-list">
+        <li><strong>클라우드 파이프라인 전환 가속</strong><span>수주 확률 60% 이상 파이프라인 310억 원 중 180억 원 계약 체결을 목표로 합니다.</span></li>
+        <li><strong>엔터프라이즈 SW 구독 전환</strong><span>기존 라이선스 고객 대상 구독 전환 프로모션을 11월 출시하고, 갱신율을 94%로 회복시킵니다.</span></li>
+        <li><strong>IT 서비스 수익성 정상화</strong><span>지연 프로젝트 2건을 11월 내 종료하고, 신규 수주는 목표 마진 8% 이상 건으로 제한합니다.</span></li>
+        <li><strong>연말 커머스 성수기 대응</strong><span>블랙프라이데이·연말 시즌 트래픽 대비 인프라를 증설하고 거래액 25% 성장을 추진합니다.</span></li>
+      </ol>
+    </div>
+    <div>
+      <div class="card">
+        <div class="label muted" style="font-size:13px;font-weight:600">4분기 목표</div>
+        <div class="targets" style="grid-template-columns:1fr 1fr;margin-top:10px">
+          <div class="card"><div class="label">매출액</div><div class="value">1,360억</div><div class="muted" style="font-size:12px">QoQ +5.9%</div></div>
+          <div class="card"><div class="label">영업이익</div><div class="value">182억</div><div class="muted" style="font-size:12px">이익률 13.4%</div></div>
+        </div>
+      </div>
+      <div class="card" style="margin-top:14px">
+        <div class="label muted" style="font-size:13px;font-weight:600;margin-bottom:6px">2026년 연간 전망</div>
+        <div style="font-size:14px">
+          3분기 누적 매출 <strong>3,650억 원</strong>, 4분기 목표 달성 시 연간 매출 <strong>5,010억 원</strong>으로
+          연간 목표(4,950억 원) 대비 <strong class="up">101.2%</strong> 달성이 예상됩니다.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <span>OO 주식회사 경영기획실 · 대외비</span>
+    <span>※ 본 자료의 수치는 예시용 가상 데이터입니다.</span>
+  </footer>
+</div>
+
+<script>
+(function(){
+  var data = [
+    {q:"3Q25", rev:1124, op:128},
+    {q:"4Q25", rev:1186, op:139},
+    {q:"1Q26", rev:1152, op:131},
+    {q:"2Q26", rev:1214, op:150},
+    {q:"3Q26", rev:1284, op:168}
+  ];
+  var W=960,H=360,L=56,R=56,T=24,B=44;
+  var cw=W-L-R, ch=H-T-B, n=data.length, slot=cw/n, bw=slot*0.26;
+  var yMax=1800, mMin=0, mMax=16;
+  function y(v){return T+ch-(v/yMax)*ch;}
+  function ym(v){return T+ch-((v-mMin)/(mMax-mMin))*ch;}
+  var s='<svg viewBox="0 0 '+W+' '+H+'" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="분기별 매출, 영업이익, 영업이익률 추이" font-family="inherit">';
+  for(var g=0; g<=yMax; g+=300){
+    s+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y(g)+'" y2="'+y(g)+'" stroke="#e3e6eb"/>';
+    s+='<text x="'+(L-10)+'" y="'+(y(g)+4)+'" text-anchor="end" font-size="12" fill="#5b6472">'+g.toLocaleString()+'</text>';
+  }
+  for(var m=0; m<=mMax; m+=4){
+    s+='<text x="'+(W-R+10)+'" y="'+(ym(m)+4)+'" font-size="12" fill="#c06a12">'+m+'%</text>';
+  }
+  var pts=[];
+  data.forEach(function(d,i){
+    var cx=L+slot*i+slot/2, last=i===n-1;
+    var x1=cx-bw-3, x2=cx+3;
+    s+='<rect x="'+x1+'" y="'+y(d.rev)+'" width="'+bw+'" height="'+(T+ch-y(d.rev))+'" rx="3" fill="#1f4fd8" opacity="'+(last?1:.82)+'"/>';
+    s+='<rect x="'+x2+'" y="'+y(d.op)+'" width="'+bw+'" height="'+(T+ch-y(d.op))+'" rx="3" fill="#9fb4ee"/>';
+    s+='<text x="'+(x1+bw/2)+'" y="'+(y(d.rev)-7)+'" text-anchor="middle" font-size="12" font-weight="'+(last?800:600)+'" fill="#1b1f27">'+d.rev.toLocaleString()+'</text>';
+    s+='<text x="'+(x2+bw/2)+'" y="'+(y(d.op)-7)+'" text-anchor="middle" font-size="12" fill="#5b6472">'+d.op+'</text>';
+    s+='<text x="'+cx+'" y="'+(H-16)+'" text-anchor="middle" font-size="13" font-weight="'+(last?800:500)+'" fill="#1b1f27">'+d.q+'</text>';
+    var mg=d.op/d.rev*100;
+    pts.push([cx,ym(mg),mg]);
+  });
+  s+='<polyline fill="none" stroke="#f08a24" stroke-width="2.5" points="'+pts.map(function(p){return p[0]+','+p[1];}).join(' ')+'"/>';
+  pts.forEach(function(p){
+    s+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="4.5" fill="#fff" stroke="#f08a24" stroke-width="2.5"/>';
+    s+='<text x="'+p[0]+'" y="'+(p[1]-11)+'" text-anchor="middle" font-size="12" font-weight="700" fill="#c06a12">'+p[2].toFixed(1)+'%</text>';
+  });
+  s+='</svg>';
+  document.getElementById('trend').innerHTML=s;
+})();
+</script>
+</body>
+</html>

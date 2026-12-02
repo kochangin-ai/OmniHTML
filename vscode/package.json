@@ -1,0 +1,159 @@
+{
+  "name": "omnihtml-vscode",
+  "displayName": "OmniHTML",
+  "description": "Work on your AI agent's HTML together with it: edit the page visually beside the code, and Claude Code gets what you pick, what you fixed by hand and your notes.",
+  "version": "0.1.0",
+  "private": true,
+  "publisher": "kochangin-ai",
+  "license": "MIT",
+  "icon": "media/icon.png",
+  "preview": true,
+  "galleryBanner": {
+    "color": "#0a0a0a",
+    "theme": "dark"
+  },
+  "categories": [
+    "AI",
+    "Visualization",
+    "Other"
+  ],
+  "keywords": [
+    "html",
+    "visual editor",
+    "wysiwyg",
+    "claude",
+    "claude code",
+    "ai agent",
+    "design",
+    "web page",
+    "no code"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/kochangin-ai/OmniHTML"
+  },
+  "bugs": {
+    "url": "https://github.com/kochangin-ai/OmniHTML/issues"
+  },
+  "homepage": "https://github.com/kochangin-ai/OmniHTML#readme",
+  "main": "./dist/extension.js",
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "activationEvents": [
+    "workspaceContains:.claude/settings.local.json"
+  ],
+  "scripts": {
+    "build": "node build.mts",
+    "dev": "node build.mts --open",
+    "package": "node build.mts && npx --yes @vscode/vsce@3 package --no-dependencies --out omnihtml.vsix"
+  },
+  "contributes": {
+    "commands": [
+      {
+        "command": "omnihtml.open",
+        "title": "Open Visual Editor",
+        "category": "OmniHTML",
+        "icon": {
+          "light": "media/logo.svg",
+          "dark": "media/logo.svg"
+        }
+      },
+      {
+        "command": "omnihtml.openInPanel",
+        "title": "Show in Panel",
+        "category": "OmniHTML"
+      },
+      {
+        "command": "omnihtml.showCode",
+        "title": "Show Code",
+        "category": "OmniHTML",
+        "icon": "$(code)"
+      },
+      {
+        "command": "omnihtml.connectClaude",
+        "title": "Connect to Claude Code",
+        "category": "OmniHTML"
+      },
+      {
+        "command": "omnihtml.disconnectClaude",
+        "title": "Disconnect from Claude Code",
+        "category": "OmniHTML"
+      }
+    ],
+    "menus": {
+      "editor/title": [
+        {
+          "command": "omnihtml.open",
+          "when": "resourceLangId == html && activeCustomEditorId != omnihtml.editor",
+          "group": "navigation"
+        },
+        {
+          "command": "omnihtml.showCode",
+          "when": "activeCustomEditorId == omnihtml.editor",
+          "group": "navigation"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "omnihtml.showCode",
+          "when": "activeCustomEditorId == omnihtml.editor"
+        }
+      ],
+      "explorer/context": [
+        {
+          "command": "omnihtml.open",
+          "when": "resourceExtname =~ /^\\.html?$/i",
+          "group": "navigation"
+        }
+      ]
+    },
+    "customEditors": [
+      {
+        "viewType": "omnihtml.editor",
+        "displayName": "OmniHTML Visual Editor",
+        "selector": [
+          {
+            "filenamePattern": "*.html"
+          },
+          {
+            "filenamePattern": "*.htm"
+          }
+        ],
+        "priority": "option"
+      }
+    ],
+    "viewsContainers": {
+      "panel": [
+        {
+          "id": "omnihtml",
+          "title": "OmniHTML",
+          "icon": "media/mark.svg"
+        }
+      ]
+    },
+    "views": {
+      "omnihtml": [
+        {
+          "type": "webview",
+          "id": "omnihtml.panel",
+          "name": "Visual"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "OmniHTML",
+      "properties": {
+        "omnihtml.handOffFocus": {
+          "type": "boolean",
+          "default": true,
+          "description": "After you pick an element in the visual editor tab, make the code editor active for a moment, so chats that read only the active editor's selection (Claude Code) get it."
+        }
+      }
+    }
+  },
+  "devDependencies": {
+    "@types/vscode": "~1.90.0",
+    "esbuild": "^0.28.2"
+  }
+}

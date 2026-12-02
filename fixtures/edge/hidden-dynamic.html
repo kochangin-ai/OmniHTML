@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>숨은 콘텐츠와 스크립트가 그리는 요소</title>
+<style>
+  body { font: 15px/1.6 system-ui, sans-serif; margin: 2rem; max-width: 760px; }
+  .tabs button[aria-selected="true"] { background: #E44D26; color: #fff; }
+  .panel[hidden] { display: none; }
+  #chart { display: flex; align-items: flex-end; gap: 6px; height: 140px; border-bottom: 1px solid #999; }
+  #chart .bar { width: 36px; background: #E44D26; color: #fff; font-size: 11px; text-align: center; }
+  canvas { border: 1px solid #ccc; }
+</style>
+</head>
+<body>
+<h1>탭 · 접힘 · 타이머 · 데이터 차트</h1>
+
+<div class="tabs" role="tablist">
+  <button role="tab" aria-selected="true" data-tab="one">개요</button>
+  <button role="tab" aria-selected="false" data-tab="two">세부</button>
+</div>
+<section class="panel" id="one"><p>첫 번째 탭은 보입니다.</p></section>
+<section class="panel" id="two" hidden><p>두 번째 탭은 숨겨져 있어 클릭으로 고를 수 없습니다.</p></section>
+
+<details>
+  <summary>접힌 내용 펼치기</summary>
+  <p>details 안의 문단은 열기 전까지 보이지 않습니다.</p>
+</details>
+
+<p>현재 시각: <time id="clock">--:--:--</time></p>
+
+<script type="application/json" id="chart-data">
+{"title": "분기별 매출", "unit": "억 원", "series": [{"label": "Q1", "value": 12}, {"label": "Q2", "value": 18}, {"label": "Q3", "value": 9}, {"label": "Q4", "value": 22}]}
+</script>
+<h2 id="chart-title"></h2>
+<div id="chart"></div>
+
+<svg width="240" height="80" viewBox="0 0 240 80" role="img" aria-label="인라인 꺾은선">
+  <polyline points="0,70 60,40 120,55 180,15 240,30" fill="none" stroke="#E44D26" stroke-width="3"/>
+  <text x="4" y="12" font-size="11">인라인 SVG 레이블</text>
+</svg>
+
+<canvas id="cv" width="240" height="80"></canvas>
+
+<script>
+  document.querySelectorAll('[role=tab]').forEach((b) => b.addEventListener('click', () => {
+    document.querySelectorAll('[role=tab]').forEach((x) => x.setAttribute('aria-selected', String(x === b)));
+    document.querySelectorAll('.panel').forEach((p) => { p.hidden = p.id !== b.dataset.tab; });
+  }));
+  const clock = document.getElementById('clock');
+  setInterval(() => { clock.textContent = new Date().toLocaleTimeString('ko-KR'); }, 1000);
+  const data = JSON.parse(document.getElementById('chart-data').textContent);
+  document.getElementById('chart-title').textContent = `${data.title} (${data.unit})`;
+  const chart = document.getElementById('chart');
+  for (const s of data.series) {
+    const bar = document.createElement('div');
+    bar.className = 'bar';
+    bar.style.height = `${s.value * 5}px`;
+    bar.textContent = s.label;
+    chart.append(bar);
+  }
+  const ctx = document.getElementById('cv').getContext('2d');
+  ctx.fillStyle = '#0a0a0a'; ctx.font = '14px sans-serif'; ctx.fillText('캔버스 안의 텍스트', 10, 45);
+</script>
+</body>
+</html>

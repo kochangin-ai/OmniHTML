@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OmniHTML — HTML is the new Black.</title>
+  <meta name="description" content="The Universal Visual Canvas & DOM Patch Engine for AI Agents.">
+  <meta name="theme-color" content="#0A0A0A">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-12 -12 124 124'%3E%3Crect x='-12' y='-12' width='124' height='124' fill='%230A0A0A'/%3E%3Cpath fill='%23E44D26' d='M0 0H44V18H20V82H44V100H0Z M56 0H100V100H56V82H80V18H56Z M50 34H66V82H50Z'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <script>document.documentElement.classList.add('js-pending');</script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="nav" id="nav">
+    <a class="nav-brand" href="#top" aria-label="OmniHTML home">
+      <svg class="mark" viewBox="0 0 100 100" aria-hidden="true"><path d="M0 0H44V18H20V82H44V100H0Z M56 0H100V100H56V82H80V18H56Z M50 34H66V82H50Z"/></svg>
+      <span>Omni<b>HTML</b></span>
+    </a>
+    <nav aria-label="Primary">
+      <ul class="nav-links">
+        <li><button type="button" class="nav-link" data-action="manifesto">Manifesto</button></li>
+        <li class="nav-optional"><a class="nav-link" href="#markdown">Why HTML</a></li>
+        <li class="nav-optional"><a class="nav-link" href="#studio">Studio</a></li>
+        <li class="nav-optional"><a class="nav-link" href="#patch">Patches</a></li>
+        <li><a class="nav-cta" data-config-href="repoUrl" href="#" target="_blank" rel="noopener">GitHub ↗</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="hero" id="top" aria-label="OmniHTML — HTML is the new Black.">
+      <canvas id="stage" aria-hidden="true"></canvas>
+
+      <!-- Real, accessible hero content. With WebGL it is laid transparently over the printed slab. -->
+      <div class="hero-ui" id="heroUI">
+        <p class="slot slot-wordmark" data-slot="wordmark">OmniHTML</p>
+        <h1 class="slot-headline">
+          <span class="slot slot-html" data-slot="html">HTML</span>
+          <span class="slot slot-stack" data-slot="stack">is the new</span>
+          <span class="slot slot-black" data-slot="black">Black.</span>
+        </h1>
+        <p class="slot slot-motto" data-slot="motto">AI generates. Humans refine. HTML connects everything.</p>
+        <p class="slot slot-support" data-slot="support">The Universal Visual Canvas &amp; DOM Patch Engine for AI Agents.</p>
+        <a class="slot slot-cta slot-cta1" data-slot="cta1" data-config-href="studioUrl" href="#start">Open Studio ↗</a>
+        <button type="button" class="slot slot-cta slot-cta2" data-slot="cta2" data-action="manifesto">Read the Manifesto →</button>
+      </div>
+    </section>
+
+    <section class="manifesto" id="manifesto" aria-label="Manifesto" hidden>
+      <div class="manifesto-inner">
+        <p class="eyebrow">Manifesto</p>
+        <h2 class="manifesto-title" id="manifestoTitle" tabindex="-1">HTML is<br>the new<br>Black.</h2>
+        <p class="manifesto-statement">AI writes the structure.<br>You shape the experience.</p>
+        <ol class="concepts">
+          <li class="concept c1"><span class="concept-num">01</span><h3>Generate</h3><p>Agents create expressive HTML instead of limited Markdown.</p></li>
+          <li class="concept c2"><span class="concept-num">02</span><h3>Inspect</h3><p>Explore the DOM through a visual, spatial interface.</p></li>
+          <li class="concept c3"><span class="concept-num">03</span><h3>Edit</h3><p>Directly manipulate elements on an interactive canvas.</p></li>
+          <li class="concept c4"><span class="concept-num">04</span><h3>Patch</h3><p>Track precise changes through stable <code>data-eid</code> identifiers.</p></li>
+          <li class="concept c5"><span class="concept-num">05</span><h3>Synchronize</h3><p>Return structured DOM patches to source code and agent workflows.</p></li>
+        </ol>
+      </div>
+    </section>
+    <button type="button" class="back-btn" id="backBtn" data-action="back" hidden>← Back</button>
+
+    <section class="section" id="markdown" aria-labelledby="mdTitle">
+      <div class="container">
+        <p class="eyebrow">01 / Output</p>
+        <h2 class="section-title" id="mdTitle">From Markdown<br>to everything.</h2>
+        <p class="lead">Markdown flattens what an agent knows into a single column of text. HTML gives it layout, data and interaction — and gives you something to grab.</p>
+
+        <div class="compare">
+          <figure class="panel md-panel">
+            <figcaption class="panel-bar"><span class="dot"></span>report.md</figcaption>
+            <pre class="md-source"><code># Q3 Launch Review
+
+## Metrics
+- Revenue: $15.2M (+12.6%)
+- Activation: 41%
+- Churn: 3.1%
+
+## Risks
+1. SMB churn is rising
+2. Onboarding backlog
+3. Two enterprise renewals pending
+
+## Next
+Ship the self-serve onboarding flow.</code></pre>
+            <p class="panel-note">One column · read-only · skim and scroll</p>
+          </figure>
+
+          <figure class="panel html-panel" id="htmlPanel">
+            <figcaption class="panel-bar">
+              <span class="dot dot-on"></span>report.html
+              <button type="button" class="chip-toggle" id="eidToggle" aria-pressed="false">Show data-eid</button>
+            </figcaption>
+            <div class="mini" data-eid="e-1c04">
+              <p class="mini-kicker" data-eid="e-1c05">Q3 Launch Review</p>
+              <div class="mini-kpis" data-eid="e-1c06">
+                <div class="kpi" data-eid="e-1c07"><span class="kpi-v">$15.2M</span><span class="kpi-l">Revenue <em class="up">+12.6%</em></span></div>
+                <div class="kpi" data-eid="e-1c08"><span class="kpi-v">41%</span><span class="kpi-l">Activation</span></div>
+                <div class="kpi" data-eid="e-1c09"><span class="kpi-v">3.1%</span><span class="kpi-l">Churn <em class="down">+0.4pp</em></span></div>
+              </div>
+              <div class="mini-chart" data-eid="e-1c0a" role="img" aria-label="Quarterly revenue: Q4 118, Q1 124, Q2 135, Q3 152">
+                <span style="--h:58%"><i>Q4</i></span><span style="--h:66%"><i>Q1</i></span><span style="--h:78%"><i>Q2</i></span><span class="hot" style="--h:96%"><i>Q3</i></span>
+              </div>
+              <ul class="mini-risks" data-eid="e-1c0b">
+                <li data-eid="e-1c0c"><b class="tag tag-hot">High</b>SMB churn is rising</li>
+                <li data-eid="e-1c0d"><b class="tag">Med</b>Onboarding backlog</li>
+                <li data-eid="e-1c0e"><b class="tag">Med</b>Two renewals pending</li>
+              </ul>
+            </div>
+            <p class="panel-note">Spatial · interactive · every element addressable</p>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-alt" id="studio" aria-labelledby="studioTitle">
+      <div class="container">
+        <p class="eyebrow">02 / Canvas</p>
+        <h2 class="section-title" id="studioTitle">Touch the DOM.</h2>
+        <p class="lead">Click any element. Change it. Every edit becomes a structured patch tied to the element's <code>data-eid</code>.</p>
+
+        <div class="studio">
+          <div class="panel studio-canvas">
+            <div class="panel-bar"><span class="dot dot-on"></span>launch-brief.html <span class="bar-hint">click to select</span></div>
+            <div class="studio-preview" id="studioPreview">
+              <article class="doc" id="studioDoc" data-eid="e-7f20">
+                <p class="doc-kicker" data-eid="e-7f21">Launch brief · Q3</p>
+                <h3 class="doc-title" data-eid="e-7f2a">Ship the visual canvas.</h3>
+                <p class="doc-body" data-eid="e-7f2b">Agents draft the page. Humans refine it in place. Every change travels back as a patch.</p>
+                <div class="doc-stats" data-eid="e-7f30">
+                  <div class="doc-stat" data-eid="e-7f31"><b data-eid="e-7f32">0</b><span data-eid="e-7f33">tokens for direct edits</span></div>
+                  <div class="doc-stat" data-eid="e-7f34"><b data-eid="e-7f35">1</b><span data-eid="e-7f36">element per patch</span></div>
+                  <div class="doc-stat" data-eid="e-7f37"><b data-eid="e-7f38">100%</b><span data-eid="e-7f39">source preserved</span></div>
+                </div>
+                <a class="doc-cta" href="#studio" data-eid="e-7f3c">Review draft →</a>
+              </article>
+              <div class="select-box" id="selectBox" hidden><span id="selectLabel"></span></div>
+            </div>
+          </div>
+
+          <div class="panel inspector" aria-label="Inspector">
+            <div class="panel-bar">Inspector</div>
+            <div class="inspector-body">
+              <dl class="insp-meta">
+                <dt>Element</dt><dd><code id="inspTag">—</code></dd>
+                <dt>data-eid</dt><dd><code id="inspEid" class="eid">—</code></dd>
+              </dl>
+              <label class="field">
+                <span>Text</span>
+                <textarea id="inspText" rows="3" disabled></textarea>
+              </label>
+              <fieldset class="field">
+                <legend>Color</legend>
+                <div class="swatches" id="inspColors">
+                  <button type="button" data-color="#0A0A0A" style="--c:#0A0A0A" aria-label="Deep Black"></button>
+                  <button type="button" data-color="#E44D26" style="--c:#E44D26" aria-label="HTML Orange"></button>
+                  <button type="button" data-color="#F16529" style="--c:#F16529" aria-label="Bright Orange"></button>
+                  <button type="button" data-color="#1B1B1B" style="--c:#1B1B1B" aria-label="Charcoal"></button>
+                  <button type="button" data-color="#8A8780" style="--c:#8A8780" aria-label="Muted Gray"></button>
+                </div>
+              </fieldset>
+              <label class="field">
+                <span>Font size <output id="inspSizeOut">—</output></span>
+                <input type="range" id="inspSize" min="10" max="72" step="1" disabled>
+              </label>
+              <label class="field">
+                <span>Weight</span>
+                <select id="inspWeight" disabled>
+                  <option value="400">400 Regular</option>
+                  <option value="500">500 Medium</option>
+                  <option value="600">600 Semibold</option>
+                  <option value="700">700 Bold</option>
+                </select>
+              </label>
+            </div>
+          </div>
+
+          <div class="panel patches" aria-label="Patch output">
+            <div class="panel-bar">Patches <span class="count" id="patchCount">0</span></div>
+            <ol class="patch-list" id="patchList" aria-live="polite"></ol>
+            <p class="patch-empty" id="patchEmpty">Edit an element to emit a patch.</p>
+            <div class="patch-actions">
+              <button type="button" class="btn btn-ghost btn-sm" id="patchCopy">Copy JSON</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="patchReset">Reset</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="patch" aria-labelledby="patchTitle">
+      <div class="container">
+        <p class="eyebrow">03 / Loop</p>
+        <h2 class="section-title" id="patchTitle">Every edit<br>is a patch.</h2>
+        <p class="lead">Nothing is regenerated. A human change travels back to the agent as a small, structured diff — addressed to one element.</p>
+
+        <ol class="flow">
+          <li><span class="flow-step">01</span><h3>AI Agent</h3><p>Generates a rich HTML document.</p></li>
+          <li><span class="flow-step">02</span><h3>HTML Canvas</h3><p>Renders it with every element addressable.</p></li>
+          <li><span class="flow-step">03</span><h3>Human Edit</h3><p>Refines text, layout and data in place.</p></li>
+          <li><span class="flow-step">04</span><h3>DOM Patch</h3><p>Records <code>{op, eid, from, to}</code>.</p></li>
+          <li><span class="flow-step">05</span><h3>AI Agent</h3><p>Applies the patch and keeps working.</p></li>
+        </ol>
+        <p class="flow-loop" aria-hidden="true"><span>↺</span> the loop closes on the same document</p>
+
+        <div class="patch-sample">
+          <div>
+            <h3 class="sample-title">What travels back</h3>
+            <p>Not a screenshot. Not a paragraph of instructions. A precise operation the agent can apply without re-reading the whole page.</p>
+          </div>
+          <pre class="code"><code>{
+  <span class="k">"op"</span>: <span class="s">"set_style"</span>,
+  <span class="k">"eid"</span>: <span class="s">"e-7f2a"</span>,
+  <span class="k">"property"</span>: <span class="s">"color"</span>,
+  <span class="k">"from"</span>: <span class="s">"#0A0A0A"</span>,
+  <span class="k">"to"</span>: <span class="s">"#E44D26"</span>
+}</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-cta" id="open" aria-labelledby="ctaTitle">
+      <div class="container">
+        <p class="eyebrow">04 / Open source</p>
+        <h2 class="cta-title" id="ctaTitle">The canvas<br>is <span>yours.</span></h2>
+        <p class="cta-sub">Build beyond Markdown.</p>
+        <div class="cta-actions">
+          <a class="btn btn-primary btn-lg" href="/studio/" data-local-only hidden>Open Studio ↗</a>
+          <a class="btn btn-primary btn-lg" data-config-href="repoUrl" href="#" target="_blank" rel="noopener">Explore on GitHub ↗</a>
+        </div>
+        <div class="start" id="start">
+          <p class="start-title">Run the studio locally</p>
+          <ol class="start-steps">
+            <li><span>Get the code</span><code>git clone https://github.com/kochangin-ai/OmniHTML</code></li>
+            <li><span>Install &amp; build</span><code>npm install &amp;&amp; npm run build</code></li>
+            <li><span>Open any HTML</span><code>npm start -- path/to/report.html</code></li>
+          </ol>
+          <p class="start-note">Runs on your machine at <code>localhost:5317</code>. Files are only read until you choose to save.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>Omni<b>HTML</b> — HTML is the new Black.</span>
+    <a data-config-href="repoUrl" href="#" target="_blank" rel="noopener">GitHub ↗</a>
+  </footer>
+
+  <script type="module" src="./src/main.ts"></script>
+</body>
+</html>

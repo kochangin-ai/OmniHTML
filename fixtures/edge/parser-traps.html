@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<HTML lang=ko>
+<HEAD>
+<META charset=utf-8>
+<TITLE>Parser traps &amp; <b>not bold</b></TITLE>
+<style>
+  /* </style> inside a comment would end it, so it is not here */
+  .x::before { content: "<div>"; }
+</style>
+<script>
+  // A string that looks like markup must not end the script element.
+  const html = '<div class="a"></div>' + '<\/script>';
+  /* <!-- an HTML comment opener inside script --> */
+  if (1 < 2 && 3 > 2) console.debug(html);
+</script>
+</HEAD>
+<BODY class=page data-x='single' data-y="double" data-y="duplicate ignored" hidden=false>
+<!-- comment with <p>markup</p> and -- dashes -->
+<h1 id=title>Entities: &nbsp;&amp;&lt;tag&gt; &copy &#x1F600; &#169; &NotANamedEntity;</h1>
+
+<p>First paragraph without an end tag
+<p>Second paragraph closes the first
+<div>A div closes the open paragraph</div>
+</p>
+
+<ul>
+  <li>Item one
+  <li>Item two <b>bold <i>bold-italic</b> just italic?</i>
+  <li>Item three
+</ul>
+
+<dl>
+  <dt>Term<dd>Definition
+  <dt>Term 2<dd>Definition 2
+</dl>
+
+<select name=s>
+  <option>Alpha
+  <option selected>Beta
+  <optgroup label=G><option>Gamma</optgroup>
+</select>
+
+<table>
+  <caption>Implied tbody and omitted cells</caption>
+  <tr><th>Name<th>Value
+  <tr><td>a<td>1
+  <tr><td>b<td>2
+  <span>foster-parented out of the table</span>
+</table>
+
+<div/>Self-closing div syntax is ignored in HTML</div>
+<br/>
+<a href=/docs/>Unquoted href ending in a slash</a>
+<img src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" alt="1px">
+<input type=text value="a &quot;quoted&quot; value" disabled>
+
+<template id=tpl><section><h2>Template content</h2><p>Not rendered</template>
+<noscript><p>Scripts are off</p></noscript>
+<textarea name=t><b>Raw text, not markup</b> &amp; entities decode</textarea>
+
+<svg width=120 height=40 viewBox="0 0 120 40">
+  <style><![CDATA[ text { font: 12px sans-serif; } ]]></style>
+  <rect width=120 height=40 rx=6 fill="#E44D26"/>
+  <text x=10 y=25 fill=white>SVG &amp; CDATA</text>
+  <foreignObject x=0 y=0 width=1 height=1><div>html in svg</div></foreignObject>
+</svg>
+
+<math><mi>x</mi><mo>=</mo><mn>2</mn></math>
+
+<p>Unclosed <b>bold
+<p>New paragraph after unclosed bold
+</BODY>
+</HTML>
+<!-- trailing comment after html -->

@@ -1,0 +1,14 @@
+node_modules/
+dist/
+.env
+.env.*
+.hde/
+*.log
+.DS_Store
+Thumbs.db
+
+# local-only planning docs
+docs/
+CLAUDE.md
+.e2e/
+*.vsix

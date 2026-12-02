@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>자체 편집 기능과 다국어</title>
+<style>
+  body { font: 15px/1.7 system-ui, sans-serif; margin: 2rem; max-width: 760px; }
+  [contenteditable] { outline: 1px dashed #E44D26; padding: 6px; }
+  .rtl { direction: rtl; text-align: right; }
+  kbd { border: 1px solid #ccc; border-radius: 4px; padding: 0 4px; }
+</style>
+</head>
+<body>
+<h1>문서가 스스로 편집 기능을 가진 경우</h1>
+<p>이 문서는 <kbd>Ctrl</kbd>+<kbd>S</kbd>, <kbd>Enter</kbd>, <kbd>Delete</kbd>를 직접 가로챕니다. 편집기와 충돌하면 안 됩니다.</p>
+
+<div id="memo" contenteditable="true">문서 자체의 contenteditable 영역입니다. 여기서 한글을 입력하면 IME 조합이 일어납니다.</div>
+
+<form id="f">
+  <label>이름 <input name="name" value="홍길동"></label>
+  <label>메모 <textarea name="memo">기존 메모</textarea></label>
+  <button type="submit">저장</button>
+</form>
+
+<h2>긴 한국어 문단</h2>
+<p>에이전트가 만든 보고서는 대개 한국어 장문을 포함한다. 한 문단 안에 쉼표, 괄호(예: “따옴표”와 ‘작은따옴표’), 말줄임표…, 그리고 숫자 1,234.56과 단위 ㎡·℃가 섞인다. 띄어쓰기 없는긴복합명사도있고, 줄바꿈 위치가 브라우저마다 다를 수 있다. 이 문단의 일부 단어만 고치더라도 나머지 문자는 한 글자도 바뀌면 안 된다.</p>
+
+<h2>RTL과 혼합 방향</h2>
+<p class="rtl" lang="ar">هذا نص عربي مع رقم 2026 وكلمة English في المنتصف.</p>
+<p lang="he" dir="rtl">טקסט בעברית עם <b>הדגשה</b> ומספר 42.</p>
+<p>혼합: <bdi>עברית</bdi> 다음에 한국어, 그리고 emoji 👩‍💻🇰🇷 와 결합 문자 é (e + ́).</p>
+
+<script>
+  document.addEventListener('keydown', (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key === 's') { e.preventDefault(); document.title = '저장됨 · ' + document.title; }
+    if (e.key === 'Enter' && e.target.id === 'memo' && !e.isComposing) { e.preventDefault(); }
+  }, true);
+  document.getElementById('f').addEventListener('submit', (e) => e.preventDefault());
+  document.addEventListener('click', (e) => e.stopPropagation(), true);
+</script>
+</body>
+</html>

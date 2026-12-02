@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>업무에 AI 활용하기</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0f1420; --panel:#171e2e; --ink:#eef2f8; --muted:#9aa6bb;
+    --accent:#ff8a3d; --accent2:#4fd1c5; --bad:#ff6b6b; --good:#51cf66; --line:#2a3448;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;background:var(--bg);color:var(--ink);font-family:'Noto Sans KR',system-ui,sans-serif;overflow:hidden}
+  .stage{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+  .deck{position:relative;width:1280px;height:720px;transform-origin:center center}
+  .slide{position:absolute;inset:0;padding:72px 88px;display:flex;flex-direction:column;
+    opacity:0;pointer-events:none;transform:translateX(40px);transition:opacity .45s ease,transform .45s ease}
+  .slide.active{opacity:1;pointer-events:auto;transform:none}
+  .slide.prev{transform:translateX(-40px)}
+  .kicker{color:var(--accent);font-weight:700;letter-spacing:.12em;font-size:18px;text-transform:uppercase;margin-bottom:14px}
+  h1{font-size:76px;font-weight:900;line-height:1.15;letter-spacing:-.02em}
+  h2{font-size:48px;font-weight:900;letter-spacing:-.02em;margin-bottom:36px}
+  p.lead{font-size:26px;color:var(--muted);line-height:1.6}
+  .hl{color:var(--accent)} .hl2{color:var(--accent2)}
+  ul.clean{list-style:none;display:grid;gap:18px}
+  ul.clean li{font-size:26px;line-height:1.5;padding-left:34px;position:relative}
+  ul.clean li::before{content:"";position:absolute;left:0;top:14px;width:14px;height:14px;border-radius:4px;background:var(--accent)}
+  .grid{display:grid;gap:24px;flex:1}
+  .g2{grid-template-columns:1fr 1fr} .g3{grid-template-columns:repeat(3,1fr)} .g4{grid-template-columns:repeat(4,1fr)}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:28px}
+  .card h3{font-size:26px;margin-bottom:12px}
+  .card p{font-size:20px;color:var(--muted);line-height:1.6}
+  .num{font-size:44px;font-weight:900;color:var(--accent);margin-bottom:8px}
+  .tag{display:inline-block;font-size:16px;font-weight:700;padding:5px 12px;border-radius:999px;margin-bottom:14px}
+  .tag.bad{background:rgba(255,107,107,.15);color:var(--bad)}
+  .tag.good{background:rgba(81,207,102,.15);color:var(--good)}
+  .prompt{font-family:ui-monospace,Menlo,monospace;font-size:19px;line-height:1.7;background:#0b0f18;border-radius:12px;padding:18px 20px;color:#dfe6f2;margin-bottom:16px;white-space:pre-wrap}
+  .result{font-size:19px;color:var(--muted);line-height:1.6}
+  .card.bad{border-color:rgba(255,107,107,.4)} .card.good{border-color:rgba(81,207,102,.45)}
+  table{width:100%;border-collapse:collapse;font-size:21px}
+  th,td{text-align:left;padding:16px 18px;border-bottom:1px solid var(--line);vertical-align:top;line-height:1.5}
+  th{color:var(--muted);font-weight:500;font-size:18px}
+  td:first-child{font-weight:700;width:22%}
+  td.b{color:#ffb3b3} td.g{color:#b8f0c2}
+  .toc{display:grid;grid-template-columns:1fr 1fr;gap:18px 48px}
+  .toc div{display:flex;gap:20px;align-items:baseline;font-size:28px;padding:14px 0;border-bottom:1px solid var(--line)}
+  .toc span{color:var(--accent);font-weight:900;font-size:24px;min-width:40px}
+  .cover{justify-content:center;background:radial-gradient(900px 500px at 85% 20%,rgba(255,138,61,.18),transparent 60%),radial-gradient(700px 500px at 10% 90%,rgba(79,209,197,.14),transparent 60%)}
+  .cover .meta{margin-top:48px;font-size:22px;color:var(--muted);display:flex;gap:32px}
+  .step{display:flex;gap:22px;align-items:flex-start;margin-bottom:22px}
+  .step b{flex:none;width:52px;height:52px;border-radius:14px;background:var(--accent);color:#1a1006;display:grid;place-items:center;font-size:24px;font-weight:900}
+  .step div{font-size:24px;line-height:1.5} .step small{display:block;color:var(--muted);font-size:19px}
+  .formula{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-bottom:30px}
+  .formula span{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 22px;font-size:24px;font-weight:700}
+  .formula i{font-style:normal;color:var(--muted);font-size:26px}
+  .warn{border-left:5px solid var(--bad)} .ok{border-left:5px solid var(--good)}
+  .footer{position:fixed;left:0;right:0;bottom:0;height:4px;background:var(--line)}
+  .bar{height:100%;background:var(--accent);transition:width .4s ease}
+  .count{position:fixed;right:22px;bottom:16px;font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
+  .hint{position:fixed;left:22px;bottom:16px;font-size:13px;color:var(--muted);opacity:.7}
+  @media print{.footer,.count,.hint{display:none}}
+</style>
+</head>
+<body>
+<div class="stage"><div class="deck" id="deck">
+
+<!-- 1. 표지 -->
+<section class="slide cover">
+  <div class="kicker">신입사원 온보딩 교육</div>
+  <h1>업무에 <span class="hl">AI</span> 활용하기</h1>
+  <p class="lead" style="margin-top:20px">잘 묻고, 잘 검증하고, 안전하게 쓰는 법</p>
+  <div class="meta"><span>소요 시간 90분</span><span>강의 50분 · 실습 40분</span></div>
+</section>
+
+<!-- 2. 목차 -->
+<section class="slide">
+  <div class="kicker">Contents</div>
+  <h2>오늘 다룰 내용</h2>
+  <div class="toc">
+    <div><span>01</span>왜 지금 AI를 배우나</div>
+    <div><span>02</span>AI가 잘하는 일, 못하는 일</div>
+    <div><span>03</span>좋은 프롬프트의 4요소</div>
+    <div><span>04</span>사례 비교: 요청 방식의 차이</div>
+    <div><span>05</span>사례 비교: 업무 전후</div>
+    <div><span>06</span>꼭 지켜야 할 보안·검증 원칙</div>
+    <div><span>07</span>실습 안내</div>
+    <div><span>08</span>마무리</div>
+  </div>
+</section>
+
+<!-- 3. 왜 AI -->
+<section class="slide">
+  <div class="kicker">01 · Why</div>
+  <h2>AI는 <span class="hl">대신하는</span> 도구가 아니라 <span class="hl2">함께 일하는</span> 동료</h2>
+  <div class="grid g3">
+    <div class="card"><div class="num">초안</div><h3>시작을 빠르게</h3><p>빈 화면 앞에서 고민하는 시간을 줄이고, 다듬는 데 집중합니다.</p></div>
+    <div class="card"><div class="num">정리</div><h3>정보를 구조화</h3><p>긴 문서·회의록을 요약하고, 흩어진 내용을 표와 목록으로 묶습니다.</p></div>
+    <div class="card"><div class="num">학습</div><h3>모르는 것을 빠르게</h3><p>낯선 용어와 사내 업무 흐름을 질문하며 익히는 첫 단계로 씁니다.</p></div>
+  </div>
+</section>
+
+<!-- 4. 잘하는/못하는 -->
+<section class="slide">
+  <div class="kicker">02 · Strengths & Limits</div>
+  <h2>AI가 잘하는 일, 못하는 일</h2>
+  <div class="grid g2">
+    <div class="card ok"><h3 style="color:var(--good)">잘하는 일</h3>
+      <ul class="clean"><li>문서 초안·요약·번역</li><li>아이디어 브레인스토밍</li><li>엑셀 수식·간단한 코드 작성</li><li>문장 다듬기, 톤 조정</li></ul></div>
+    <div class="card warn"><h3 style="color:var(--bad)">조심할 일</h3>
+      <ul class="clean"><li>최신 정보·수치 (틀릴 수 있음)</li><li>사내 규정·내부 사정 판단</li><li>법률·세무 등 최종 판단</li><li>그럴듯한 출처를 지어내기도 함</li></ul></div>
+  </div>
+</section>
+
+<!-- 5. 프롬프트 4요소 -->
+<section class="slide">
+  <div class="kicker">03 · Prompting</div>
+  <h2>좋은 프롬프트의 4요소</h2>
+  <div class="formula"><span>역할</span><i>+</i><span>맥락</span><i>+</i><span>작업</span><i>+</i><span>형식</span></div>
+  <div class="grid g4">
+    <div class="card"><h3>역할</h3><p>"너는 B2B 영업 10년 차 팀장이야"</p></div>
+    <div class="card"><h3>맥락</h3><p>누가 읽는지, 왜 필요한지, 현재 상황</p></div>
+    <div class="card"><h3>작업</h3><p>무엇을 해야 하는지 구체적인 동사로</p></div>
+    <div class="card"><h3>형식</h3><p>분량, 표·목록, 말투, 포함할 항목</p></div>
+  </div>
+</section>
+
+<!-- 6. 사례 비교 1 -->
+<section class="slide">
+  <div class="kicker">04 · Case Comparison</div>
+  <h2>같은 요청, 다른 결과</h2>
+  <div class="grid g2">
+    <div class="card bad"><span class="tag bad">모호한 요청</span>
+      <div class="prompt">회의 메일 써줘.</div>
+      <p class="result">→ 누구에게, 무슨 회의인지 몰라 일반적인 문장만 나옴. 결국 거의 다시 써야 함.</p></div>
+    <div class="card good"><span class="tag good">구체적인 요청</span>
+      <div class="prompt">마케팅팀 5명에게 보낼 메일을 써줘.
+11월 신제품 홍보 일정 확정 회의를
+다음 주 화요일 오후 2시, 3층 회의실에서 해.
+각자 아이디어 2개씩 준비해 오라고 하고,
+정중하지만 짧게, 5문장 이내로.</div>
+      <p class="result">→ 바로 보낼 수 있는 수준. 수정은 한두 단어.</p></div>
+  </div>
+</section>
+
+<!-- 7. 사례 비교 2 -->
+<section class="slide">
+  <div class="kicker">05 · Before & After</div>
+  <h2>업무별 활용 전후 비교</h2>
+  <table>
+    <tr><th>업무</th><th>AI 활용 전</th><th>AI 활용 후</th></tr>
+    <tr><td>회의록 정리</td><td class="b">녹취를 다시 들으며 1시간 정리</td><td class="g">요약·결정사항·할 일 초안 생성 후 10분 검토</td></tr>
+    <tr><td>보고서 초안</td><td class="b">목차 구성부터 반나절 고민</td><td class="g">목차 3안 받아 선택, 핵심 내용 집중 작성</td></tr>
+    <tr><td>엑셀 작업</td><td class="b">수식 검색하며 시행착오</td><td class="g">원하는 결과를 설명하고 수식·설명 받기</td></tr>
+    <tr><td>낯선 용어 학습</td><td class="b">여러 문서를 뒤지며 파악</td><td class="g">쉬운 비유로 설명 요청, 원문으로 재확인</td></tr>
+  </table>
+</section>
+
+<!-- 8. 보안 검증 -->
+<section class="slide">
+  <div class="kicker">06 · Rules</div>
+  <h2>꼭 지켜야 할 세 가지 원칙</h2>
+  <div class="grid g3">
+    <div class="card warn"><div class="num">01</div><h3>민감정보 입력 금지</h3><p>고객 개인정보, 비공개 재무자료, 계약서 원문, 비밀번호는 승인된 사내 도구 외에 넣지 않습니다.</p></div>
+    <div class="card warn"><div class="num">02</div><h3>결과는 반드시 검증</h3><p>숫자·날짜·출처·인용은 원문으로 확인합니다. 그럴듯함과 정확함은 다릅니다.</p></div>
+    <div class="card warn"><div class="num">03</div><h3>책임은 사람에게</h3><p>AI가 만든 결과물도 제출하는 순간 내 이름의 결과물입니다. 최종 판단은 내가 합니다.</p></div>
+  </div>
+</section>
+
+<!-- 9. 실습 안내 -->
+<section class="slide">
+  <div class="kicker">07 · Hands-on</div>
+  <h2>실습 안내 <span style="font-size:28px;color:var(--muted);font-weight:500">· 40분 · 2인 1조</span></h2>
+  <div class="step"><b>1</b><div>과제 선택 <small>아래 세 과제 중 하나를 고릅니다.</small></div></div>
+  <div class="step"><b>2</b><div>첫 프롬프트를 "한 줄"로 작성해 실행 <small>결과를 캡처해 둡니다.</small></div></div>
+  <div class="step"><b>3</b><div>4요소(역할·맥락·작업·형식)를 넣어 다시 실행 <small>두 결과를 나란히 비교합니다.</small></div></div>
+  <div class="step"><b>4</b><div>결과물 검증 후 조별로 2분 발표 <small>무엇이 달라졌고, 무엇을 직접 고쳤는지 공유합니다.</small></div></div>
+</section>
+
+<!-- 10. 실습 과제 -->
+<section class="slide">
+  <div class="kicker">07 · Hands-on</div>
+  <h2>실습 과제 &amp; 체크리스트</h2>
+  <div class="grid g3" style="flex:none;margin-bottom:28px">
+    <div class="card"><span class="tag good">과제 A</span><h3>회의록 요약</h3><p>제공된 샘플 회의 메모를 결정사항·담당자·기한 표로 정리</p></div>
+    <div class="card"><span class="tag good">과제 B</span><h3>메일 작성</h3><p>거래처에 납기 지연을 알리는 사과 메일 작성</p></div>
+    <div class="card"><span class="tag good">과제 C</span><h3>엑셀 수식</h3><p>부서별 월간 비용 합계와 전월 대비 증감률 수식 만들기</p></div>
+  </div>
+  <div class="card" style="display:flex;gap:40px;font-size:21px;flex-wrap:wrap">
+    <span>☐ 민감정보를 넣지 않았다</span><span>☐ 숫자·사실을 확인했다</span><span>☐ 내 말투로 고쳤다</span><span>☐ 개선 전후를 비교했다</span>
+  </div>
+</section>
+
+<!-- 11. 마무리 -->
+<section class="slide cover">
+  <div class="kicker">08 · Wrap-up</div>
+  <h1 style="font-size:64px">AI는 <span class="hl">질문하는 만큼</span><br>일해 줍니다</h1>
+  <ul class="clean" style="margin-top:40px">
+    <li>구체적으로 묻고 — 역할·맥락·작업·형식</li>
+    <li>반드시 검증하고 — 숫자·출처·사실</li>
+    <li>안전하게 쓰기 — 민감정보는 넣지 않기</li>
+  </ul>
+  <p class="lead" style="margin-top:40px">질문 있으신가요? 오늘부터 하루 한 번, 업무에 써 보세요.</p>
+</section>
+
+</div></div>
+
+<div class="footer"><div class="bar" id="bar"></div></div>
+<div class="count" id="count"></div>
+<div class="hint">← → 키로 이동 · F 전체화면</div>
+
+<script>
+(function(){
+  var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+  var deck = document.getElementById('deck');
+  var bar = document.getElementById('bar');
+  var count = document.getElementById('count');
+  var i = 0;
+  var fromHash = parseInt((location.hash || '').replace('#',''), 10);
+  if (!isNaN(fromHash) && fromHash >= 1 && fromHash <= slides.length) i = fromHash - 1;
+
+  function show(n){
+    i = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach(function(s, k){
+      s.classList.toggle('active', k === i);
+      s.classList.toggle('prev', k < i);
+    });
+    bar.style.width = ((i + 1) / slides.length * 100) + '%';
+    count.textContent = (i + 1) + ' / ' + slides.length;
+    try { history.replaceState(null, '', '#' + (i + 1)); } catch(e) {}
+  }
+  function fit(){
+    var s = Math.min(window.innerWidth / 1280, window.innerHeight / 720);
+    deck.style.transform = 'scale(' + s + ')';
+  }
+  document.addEventListener('keydown', function(e){
+    var k = e.key;
+    if (k === 'ArrowRight' || k === 'ArrowDown' || k === 'PageDown' || k === ' ') { e.preventDefault(); show(i + 1); }
+    else if (k === 'ArrowLeft' || k === 'ArrowUp' || k === 'PageUp') { e.preventDefault(); show(i - 1); }
+    else if (k === 'Home') show(0);
+    else if (k === 'End') show(slides.length - 1);
+    else if (k === 'f' || k === 'F') {
+      if (!document.fullscreenElement) { document.documentElement.requestFullscreen && document.documentElement.requestFullscreen(); }
+      else { document.exitFullscreen && document.exitFullscreen(); }
+    }
+  });
+  document.addEventListener('click', function(e){
+    if (e.clientX > window.innerWidth / 2) show(i + 1); else show(i - 1);
+  });
+  var tx = null;
+  document.addEventListener('touchstart', function(e){ tx = e.touches[0].clientX; }, {passive:true});
+  document.addEventListener('touchend', function(e){
+    if (tx === null) return;
+    var dx = e.changedTouches[0].clientX - tx;
+    if (Math.abs(dx) > 50) show(dx < 0 ? i + 1 : i - 1);
+    tx = null;
+  });
+  window.addEventListener('resize', fit);
+  fit(); show(i);
+})();
+</script>
+</body>
+</html>

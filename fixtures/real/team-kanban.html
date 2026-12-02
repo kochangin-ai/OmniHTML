@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>팀 칸반 보드</title>
+<style>
+  :root {
+    --bg: #f4f5f7; --surface: #ffffff; --column: #ebecf0; --text: #1f2328; --muted: #5e6670;
+    --border: #d8dbe0; --accent: #3b6ef5; --accent-text: #fff; --drop: #3b6ef5;
+    --shadow: 0 1px 2px rgba(0,0,0,.08), 0 1px 3px rgba(0,0,0,.06);
+    --p-high: #e5484d; --p-mid: #f5a524; --p-low: #30a46c;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #15171a; --surface: #23262b; --column: #1c1f23; --text: #e8eaed; --muted: #9aa1ab;
+      --border: #33373d; --accent: #6b8cff; --drop: #6b8cff; --shadow: 0 1px 2px rgba(0,0,0,.4);
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", "Segoe UI", sans-serif; }
+  header { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between;
+    padding: 20px 24px 8px; }
+  h1 { margin: 0; font-size: 22px; }
+  .sub { color: var(--muted); font-size: 13px; margin-top: 4px; }
+  .actions { display: flex; gap: 8px; }
+  button { font: inherit; cursor: pointer; border-radius: 8px; border: 1px solid var(--border);
+    background: var(--surface); color: var(--text); padding: 8px 14px; font-size: 14px; }
+  button.primary { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+  button:hover { filter: brightness(.96); }
+  .board { display: grid; grid-template-columns: repeat(4, minmax(240px, 1fr)); gap: 16px;
+    padding: 16px 24px 32px; overflow-x: auto; }
+  .column { background: var(--column); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; min-height: 300px; }
+  .col-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+  .col-title { font-weight: 600; font-size: 15px; display: flex; align-items: center; gap: 8px; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; }
+  .count { background: var(--surface); color: var(--muted); font-size: 12px; border-radius: 10px; padding: 1px 8px; }
+  .list { flex: 1; display: flex; flex-direction: column; gap: 8px; min-height: 60px; border-radius: 8px; padding: 2px; }
+  .list.over { outline: 2px dashed var(--drop); outline-offset: 2px; }
+  .card { background: var(--surface); border-radius: 8px; padding: 10px 12px; box-shadow: var(--shadow);
+    cursor: grab; user-select: none; border-left: 4px solid transparent; }
+  .card.high { border-left-color: var(--p-high); }
+  .card.mid { border-left-color: var(--p-mid); }
+  .card.low { border-left-color: var(--p-low); }
+  .card.dragging { opacity: .4; }
+  .card-title { font-size: 14px; font-weight: 500; line-height: 1.4; }
+  .meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 8px; font-size: 12px; color: var(--muted); }
+  .tag { border: 1px solid var(--border); border-radius: 6px; padding: 1px 6px; }
+  .avatar { margin-left: auto; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center;
+    background: var(--accent); color: var(--accent-text); font-size: 11px; font-weight: 600; }
+  .placeholder { height: 4px; background: var(--drop); border-radius: 2px; }
+  .add { margin-top: 10px; background: transparent; border: 1px dashed var(--border); color: var(--muted); width: 100%; }
+  dialog { border: 1px solid var(--border); border-radius: 12px; background: var(--surface); color: var(--text);
+    width: min(640px, calc(100vw - 32px)); padding: 20px; }
+  dialog::backdrop { background: rgba(0,0,0,.4); }
+  textarea { width: 100%; height: 340px; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12px;
+    background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 10px; }
+  .dlg-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 12px; }
+  .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: var(--text); color: var(--bg);
+    padding: 8px 16px; border-radius: 8px; font-size: 14px; opacity: 0; transition: opacity .2s; pointer-events: none; }
+  .toast.show { opacity: 1; }
+  @media (max-width: 720px) {
+    header { padding: 16px 16px 4px; }
+    .board { grid-template-columns: 1fr; padding: 12px 16px 24px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>팀 칸반 보드</h1>
+    <div class="sub">카드를 끌어서 다른 컬럼이나 원하는 위치로 옮기세요.</div>
+  </div>
+  <div class="actions">
+    <button id="resetBtn">샘플로 초기화</button>
+    <button id="exportBtn" class="primary">JSON 내보내기</button>
+  </div>
+</header>
+
+<main class="board" id="board"></main>
+
+<dialog id="exportDlg">
+  <h3 style="margin-top:0">현재 보드 상태 (JSON)</h3>
+  <textarea id="jsonOut" readonly></textarea>
+  <div class="dlg-actions">
+    <button id="copyBtn">복사</button>
+    <button id="downloadBtn" class="primary">파일로 저장</button>
+    <button id="closeBtn">닫기</button>
+  </div>
+</dialog>
+<div class="toast" id="toast"></div>
+
+<script>
+const COLUMNS = [
+  { id: "todo",     title: "할 일",   color: "#8b95a1" },
+  { id: "progress", title: "진행 중", color: "#3b6ef5" },
+  { id: "review",   title: "검토",    color: "#f5a524" },
+  { id: "done",     title: "완료",    color: "#30a46c" }
+];
+
+const SAMPLE = [
+  { id: "c1",  column: "todo",     title: "4분기 로드맵 초안 작성",        assignee: "김민준", priority: "high", tag: "기획",   due: "2026-11-06" },
+  { id: "c2",  column: "todo",     title: "신규 입사자 온보딩 문서 정리",   assignee: "이서연", priority: "low",  tag: "운영",   due: "2026-11-13" },
+  { id: "c3",  column: "todo",     title: "결제 모듈 에러 로그 분석",       assignee: "박지호", priority: "mid",  tag: "개발",   due: "2026-11-04" },
+  { id: "c4",  column: "progress", title: "로그인 화면 리디자인",          assignee: "최유나", priority: "mid",  tag: "디자인", due: "2026-11-05" },
+  { id: "c5",  column: "progress", title: "API 응답 속도 개선",           assignee: "박지호", priority: "high", tag: "개발",   due: "2026-11-03" },
+  { id: "c6",  column: "progress", title: "고객 인터뷰 5건 진행",          assignee: "정하은", priority: "mid",  tag: "리서치", due: "2026-11-10" },
+  { id: "c7",  column: "review",   title: "알림 설정 기능 PR 리뷰",        assignee: "김민준", priority: "high", tag: "개발",   due: "2026-11-02" },
+  { id: "c8",  column: "review",   title: "11월 뉴스레터 원고",           assignee: "이서연", priority: "low",  tag: "마케팅", due: "2026-11-07" },
+  { id: "c9",  column: "review",   title: "대시보드 차트 시안 검토",       assignee: "최유나", priority: "mid",  tag: "디자인", due: "2026-11-04" },
+  { id: "c10", column: "done",     title: "스프린트 회고 진행",           assignee: "정하은", priority: "low",  tag: "운영",   due: "2026-10-28" },
+  { id: "c11", column: "done",     title: "CI 파이프라인 캐시 적용",       assignee: "박지호", priority: "mid",  tag: "개발",   due: "2026-10-27" },
+  { id: "c12", column: "done",     title: "3분기 성과 보고서 제출",        assignee: "김민준", priority: "high", tag: "기획",   due: "2026-10-30" }
+];
+
+const PRIORITY_LABEL = { high: "높음", mid: "보통", low: "낮음" };
+let cards = JSON.parse(JSON.stringify(SAMPLE));
+let draggedId = null;
+
+const board = document.getElementById("board");
+const placeholder = document.createElement("div");
+placeholder.className = "placeholder";
+
+function render() {
+  board.innerHTML = "";
+  for (const col of COLUMNS) {
+    const colCards = cards.filter(c => c.column === col.id);
+    const section = document.createElement("section");
+    section.className = "column";
+    section.innerHTML = `
+      <div class="col-head">
+        <div class="col-title"><span class="dot" style="background:${col.color}"></span>${col.title}</div>
+        <span class="count">${colCards.length}</span>
+      </div>`;
+    const list = document.createElement("div");
+    list.className = "list";
+    list.dataset.column = col.id;
+    colCards.forEach(c => list.appendChild(cardEl(c)));
+    attachListEvents(list);
+    section.appendChild(list);
+
+    const add = document.createElement("button");
+    add.className = "add";
+    add.textContent = "+ 카드 추가";
+    add.onclick = () => addCard(col.id);
+    section.appendChild(add);
+    board.appendChild(section);
+  }
+}
+
+function esc(s) { return String(s).replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m])); }
+
+function cardEl(c) {
+  const el = document.createElement("div");
+  el.className = `card ${c.priority}`;
+  el.draggable = true;
+  el.dataset.id = c.id;
+  const due = c.due ? c.due.slice(5).replace("-", "/") : "";
+  el.innerHTML = `
+    <div class="card-title">${esc(c.title)}</div>
+    <div class="meta">
+      ${c.tag ? `<span class="tag">${esc(c.tag)}</span>` : ""}
+      <span>우선순위 ${PRIORITY_LABEL[c.priority] || "-"}</span>
+      ${due ? `<span>· ${due}</span>` : ""}
+      <span class="avatar" title="${esc(c.assignee)}">${esc((c.assignee || "?").slice(-2))}</span>
+    </div>`;
+  el.addEventListener("dragstart", e => {
+    draggedId = c.id;
+    e.dataTransfer.effectAllowed = "move";
+    e.dataTransfer.setData("text/plain", c.id);
+    requestAnimationFrame(() => el.classList.add("dragging"));
+  });
+  el.addEventListener("dragend", () => {
+    el.classList.remove("dragging");
+    placeholder.remove();
+    document.querySelectorAll(".list.over").forEach(l => l.classList.remove("over"));
+    draggedId = null;
+  });
+  return el;
+}
+
+function getInsertBefore(list, y) {
+  const els = [...list.querySelectorAll(".card:not(.dragging)")];
+  for (const el of els) {
+    const box = el.getBoundingClientRect();
+    if (y < box.top + box.height / 2) return el;
+  }
+  return null;
+}
+
+function attachListEvents(list) {
+  list.addEventListener("dragover", e => {
+    if (!draggedId) return;
+    e.preventDefault();
+    list.classList.add("over");
+    const before = getInsertBefore(list, e.clientY);
+    if (before) list.insertBefore(placeholder, before); else list.appendChild(placeholder);
+  });
+  list.addEventListener("dragleave", e => {
+    if (!list.contains(e.relatedTarget)) { list.classList.remove("over"); placeholder.remove(); }
+  });
+  list.addEventListener("drop", e => {
+    e.preventDefault();
+    if (!draggedId) return;
+    const next = placeholder.nextElementSibling;
+    const beforeId = next && next.classList.contains("card") ? next.dataset.id : null;
+    moveCard(draggedId, list.dataset.column, beforeId);
+  });
+}
+
+function moveCard(id, column, beforeId) {
+  const idx = cards.findIndex(c => c.id === id);
+  if (idx < 0) return;
+  const [card] = cards.splice(idx, 1);
+  card.column = column;
+  let insertAt = beforeId ? cards.findIndex(c => c.id === beforeId) : -1;
+  if (insertAt < 0) {
+    // 해당 컬럼의 마지막 카드 뒤에 넣기
+    let last = -1;
+    cards.forEach((c, i) => { if (c.column === column) last = i; });
+    insertAt = last + 1;
+  }
+  cards.splice(insertAt, 0, card);
+  render();
+}
+
+function addCard(column) {
+  const title = prompt("카드 제목을 입력하세요");
+  if (!title || !title.trim()) return;
+  const assignee = prompt("담당자 이름", "") || "미지정";
+  const id = "c" + Date.now().toString(36);
+  cards.push({ id, column, title: title.trim(), assignee, priority: "mid", tag: "", due: "" });
+  render();
+}
+
+function buildExport() {
+  return {
+    exportedAt: new Date().toISOString(),
+    columns: COLUMNS.map(col => ({
+      id: col.id,
+      title: col.title,
+      cards: cards.filter(c => c.column === col.id).map((c, i) => ({
+        id: c.id, title: c.title, assignee: c.assignee, priority: c.priority, tag: c.tag, due: c.due, order: i
+      }))
+    }))
+  };
+}
+
+const dlg = document.getElementById("exportDlg");
+const out = document.getElementById("jsonOut");
+document.getElementById("exportBtn").onclick = () => {
+  out.value = JSON.stringify(buildExport(), null, 2);
+  dlg.showModal();
+};
+document.getElementById("closeBtn").onclick = () => dlg.close();
+document.getElementById("copyBtn").onclick = async () => {
+  try { await navigator.clipboard.writeText(out.value); toast("클립보드에 복사했어요"); }
+  catch { out.select(); document.execCommand("copy"); toast("클립보드에 복사했어요"); }
+};
+document.getElementById("downloadBtn").onclick = () => {
+  const blob = new Blob([out.value], { type: "application/json" });
+  const a = document.createElement("a");
+  const d = new Date();
+  const stamp = `${d.getFullYear()}${String(d.getMonth()+1).padStart(2,"0")}${String(d.getDate()).padStart(2,"0")}`;
+  a.href = URL.createObjectURL(blob);
+  a.download = `team-kanban-${stamp}.json`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+};
+document.getElementById("resetBtn").onclick = () => {
+  if (confirm("보드를 샘플 상태로 되돌릴까요?")) { cards = JSON.parse(JSON.stringify(SAMPLE)); render(); }
+};
+
+function toast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg; t.classList.add("show");
+  setTimeout(() => t.classList.remove("show"), 1600);
+}
+
+render();
+</script>
+</body>
+</html>

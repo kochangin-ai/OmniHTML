@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 400" width="1200" height="400" role="img" aria-labelledby="t d">
+  <title id="t">OmniHTML — HTML is the new Black.</title>
+  <desc id="d">A pointer clicks the word Black. in the headline; an orange selection box with handles appears around it, and a code card on the right shows the line changed in the source.</desc>
+  <defs>
+    <pattern id="dots" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.2" fill="#ffffff" fill-opacity="0.06"/>
+    </pattern>
+    <linearGradient id="glow" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#E44D26" stop-opacity="0.22"/>
+      <stop offset="0.6" stop-color="#E44D26" stop-opacity="0"/>
+    </linearGradient>
+    <style>
+      text { font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+      .mono text, text.mono { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; white-space: pre; }
+      /* One 6s loop: the pointer comes, clicks, the box draws, the source changes; then it all fades. */
+      .pointer { animation: pointer 6s cubic-bezier(.65,0,.35,1) infinite; }
+      @keyframes pointer {
+        0% { transform: translate(1080px, 360px); opacity: 0; }
+        8% { opacity: 1; }
+        26%, 82% { transform: translate(300px, 268px); opacity: 1; }
+        92%, 100% { transform: translate(1080px, 360px); opacity: 0; }
+      }
+      .ring { transform-origin: 300px 268px; animation: ring 6s ease-out infinite; opacity: 0; }
+      @keyframes ring { 0%, 27% { opacity: 0; transform: scale(.3); } 28% { opacity: 1; transform: scale(.4); } 38% { opacity: 0; transform: scale(1.6); } 100% { opacity: 0; } }
+      .box { stroke-dasharray: 900; animation: box 6s ease-in-out infinite; }
+      @keyframes box { 0%, 28% { stroke-dashoffset: 900; opacity: 1; } 42%, 86% { stroke-dashoffset: 0; opacity: 1; } 96%, 100% { stroke-dashoffset: 0; opacity: 0; } }
+      .handles, .chip { animation: pop 6s ease-out infinite; opacity: 0; }
+      @keyframes pop { 0%, 38% { opacity: 0; } 44%, 86% { opacity: 1; } 96%, 100% { opacity: 0; } }
+      .tint { animation: tint 6s ease-in-out infinite; opacity: 0; }
+      @keyframes tint { 0%, 30% { opacity: 0; } 40%, 86% { opacity: 1; } 96%, 100% { opacity: 0; } }
+      .minus { animation: minus 6s ease-in-out infinite; }
+      @keyframes minus { 0%, 44% { opacity: 1; } 50%, 86% { opacity: .38; } 96%, 100% { opacity: 1; } }
+      .plus { animation: plus 6s ease-in-out infinite; opacity: 0; }
+      @keyframes plus { 0%, 46% { opacity: 0; transform: translateX(-10px); } 54%, 86% { opacity: 1; transform: translateX(0); } 96%, 100% { opacity: 0; } }
+      .saved { animation: saved 6s ease-in-out infinite; opacity: 0; }
+      @keyframes saved { 0%, 54% { opacity: 0; } 60%, 86% { opacity: 1; } 96%, 100% { opacity: 0; } }
+      @media (prefers-reduced-motion: reduce) {
+        .pointer, .ring { display: none; }
+        .box, .handles, .chip, .tint, .plus, .saved { animation: none; opacity: 1; stroke-dashoffset: 0; }
+        .minus { animation: none; opacity: .38; }
+      }
+    </style>
+  </defs>
+
+  <rect width="1200" height="400" rx="22" fill="#0E0E10"/>
+  <rect width="1200" height="400" rx="22" fill="url(#dots)"/>
+  <rect width="1200" height="400" rx="22" fill="url(#glow)"/>
+
+  <!-- Mark and name -->
+  <g transform="translate(72 58) scale(0.36)"><path fill="#E44D26" d="M0 0H44V18H20V82H44V100H0Z M56 0H100V100H56V82H80V18H56Z M50 34H66V82H50Z"/></g>
+  <text x="120" y="86" font-size="26" font-weight="700" fill="#F4F2EC">Omni<tspan fill="#E44D26">HTML</tspan></text>
+
+  <!-- Headline: the second line is what gets picked -->
+  <text x="72" y="190" font-size="68" font-weight="800" fill="#F4F2EC" letter-spacing="-1.5">HTML is the new</text>
+  <rect class="tint" x="60" y="214" width="250" height="88" rx="4" fill="#E44D26" fill-opacity="0.12"/>
+  <text x="72" y="282" font-size="68" font-weight="800" fill="#F4F2EC" letter-spacing="-1.5">Black.</text>
+  <rect class="box" x="60" y="214" width="250" height="88" rx="4" fill="none" stroke="#E44D26" stroke-width="3"/>
+  <g class="handles" fill="#0E0E10" stroke="#E44D26" stroke-width="2.5">
+    <circle cx="60" cy="214" r="5"/><circle cx="310" cy="214" r="5"/><circle cx="60" cy="302" r="5"/><circle cx="310" cy="302" r="5"/>
+    <rect x="178" y="210" width="14" height="8" rx="3"/><rect x="178" y="298" width="14" height="8" rx="3"/>
+  </g>
+  <g class="chip">
+    <rect x="320" y="214" width="98" height="26" rx="6" fill="#E44D26"/>
+    <text x="331" y="232" font-size="14" font-weight="700" fill="#fff">h1 · picked</text>
+  </g>
+
+  <text x="72" y="346" font-size="21" fill="#A9A79F">AI writes the page. You refine it in place. Every edit lands back in the source.</text>
+
+  <!-- The source, as the file has it -->
+  <g transform="translate(760 108)">
+    <rect width="368" height="196" rx="14" fill="#17171A" stroke="#2A2A2F"/>
+    <circle cx="20" cy="20" r="5" fill="#3A3A40"/><circle cx="38" cy="20" r="5" fill="#3A3A40"/><circle cx="56" cy="20" r="5" fill="#3A3A40"/>
+    <text class="mono" x="306" y="25" font-size="12" fill="#6E6C66" text-anchor="end">launch.html</text>
+    <g class="mono" font-size="15">
+      <text x="20" y="66" fill="#6E6C66">12</text><text x="54" y="66" fill="#A9A79F">&lt;h1&gt;HTML is the new</text>
+      <g class="minus"><rect x="44" y="78" width="306" height="26" rx="4" fill="#E5484D" fill-opacity="0.14"/><text x="20" y="96" fill="#6E6C66">13</text><text x="54" y="96" fill="#F2A3A5">-   White.&lt;/h1&gt;</text></g>
+      <g class="plus"><rect x="44" y="108" width="306" height="26" rx="4" fill="#30A46C" fill-opacity="0.16"/><text x="20" y="126" fill="#6E6C66">13</text><text x="54" y="126" fill="#8FE0B5">+   Black.&lt;/h1&gt;</text></g>
+      <text x="20" y="156" fill="#6E6C66">14</text><text x="54" y="156" fill="#A9A79F">&lt;p class="lede"&gt;…&lt;/p&gt;</text>
+    </g>
+    <g class="saved">
+      <circle cx="26" cy="178" r="4" fill="#30A46C"/>
+      <text x="38" y="182" font-size="12" fill="#8C8A84">Saved · one line changed, the rest byte for byte</text>
+    </g>
+  </g>
+
+  <!-- The pointer and its click -->
+  <circle class="ring" cx="300" cy="268" r="20" fill="none" stroke="#E44D26" stroke-width="3"/>
+  <g class="pointer">
+    <path d="M0 0 L0 24 L6 18.5 L10 27.5 L14 25.8 L10.2 17 L18.5 17 Z" fill="#111" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/>
+  </g>
+</svg>

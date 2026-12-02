@@ -1,0 +1,275 @@
+/* The editor's colors. --orange is the brand's, kept for what is drawn over the page (selection,
+   handles, pins); the editor's own controls take --accent, which inside VS Code is the theme's. */
+:root {
+  --orange: #e44d26;
+  --orange-soft: #fbe3db;
+  --black: #0a0a0a;
+  --ink: #1b1b1b;
+  --paper: #f2f1eb;
+  --panel: #fafaf7;
+  --line: #e2e0d8;
+  --muted: #77756d;
+
+  --accent: var(--orange);
+  --accent-hover: #f16529;
+  --on-accent: #fff;
+  /* Picked rows, hovered menu items. */
+  --accent-soft: var(--orange-soft);
+  /* Text in the accent's tone. */
+  --accent-ink: #a3341a;
+  --accent-line: #f3c2b4;
+  --accent-wash: #fffaf8;
+  --focus: var(--orange);
+  /* Fields, cards, tiles; dialogs; menus. */
+  --surface: #fff;
+  --dialog-bg: #fff;
+  --menu-bg: #fff;
+  --line-soft: #f0eee7;
+  --line-strong: #cfcbbf;
+  --faint: #a9a79f;
+  --chevron: #bdbab0;
+  --fx-mini: #c9c5b8;
+  --hover: #efede6;
+  /* Behind segmented buttons, and the one pressed. */
+  --well: #ebe9e2;
+  --seg-on-bg: #fff;
+  --seg-on-ink: #a3341a;
+  /* Around the page. */
+  --stage: #dddbd2;
+  --crumb-hover: #fff8;
+  --tag-ink: #a3341a;
+  --hint: #4b6a8a;
+  /* The top bar. */
+  --bar-bg: var(--black);
+  --bar-ink: var(--paper);
+  --bar-faint: #a9a79f;
+  --bar-line: #3a3a37;
+  --bar-sep: #ffffff2e;
+  --bar-warn: #f6c4b3;
+  --bar-error: #ff8a6b;
+  --bar-accent: #ffb59f;
+  /* Dark tips over the page, whatever the theme: the element bar, toasts, sizes. */
+  --tip-bg: #1b1b1b;
+  --tip-ink: #fff;
+  --warn-bg: #fff4e5;
+  --warn-line: #f5d49b;
+  --warn-btn: #d9b46e;
+  --info-bg: #eef5ff;
+  --info-line: #c9dcf5;
+  --info-ink: #1d4f8f;
+  --error-bg: #fde8e3;
+  --error-ink: #8a2a12;
+  --lock-bg: #fff4f0;
+  --lock-ink: #8a2a12;
+  --ok-ink: #2f6b3a;
+  --ok-line: #bcd9c1;
+
+  font: 13px/1.45 Inter, system-ui, sans-serif;
+  color: var(--ink);
+  background: var(--paper);
+  color-scheme: light;
+}
+
+/* Inside VS Code the editor wears the theme VS Code gives the webview, passed on to this frame (see
+   embed.ts): light, dark or high contrast. The page being edited, and what is drawn over it, keep
+   their own colors. */
+:root[data-host="vscode"] {
+  --accent: var(--vscode-button-background);
+  --accent-hover: var(--vscode-button-hoverBackground, var(--vscode-button-background));
+  --on-accent: var(--vscode-button-foreground);
+  --accent-soft: var(--vscode-list-inactiveSelectionBackground, var(--vscode-list-hoverBackground));
+  --accent-ink: var(--vscode-textLink-foreground);
+  --accent-line: color-mix(in srgb, var(--vscode-button-background) 45%, transparent);
+  --accent-wash: color-mix(in srgb, var(--vscode-button-background) 7%, transparent);
+  --focus: var(--vscode-focusBorder);
+  --ink: var(--vscode-foreground);
+  --paper: var(--vscode-editor-background);
+  --panel: var(--vscode-sideBar-background, var(--vscode-editor-background));
+  --surface: var(--vscode-input-background);
+  --dialog-bg: var(--vscode-editorWidget-background);
+  --menu-bg: var(--vscode-menu-background, var(--vscode-editorWidget-background));
+  --line: var(--vscode-panel-border, var(--vscode-widget-border, #8884));
+  --line-soft: var(--vscode-panel-border, #8882);
+  --line-strong: var(--vscode-input-border, var(--vscode-contrastBorder, #8888));
+  --muted: var(--vscode-descriptionForeground);
+  --faint: var(--vscode-disabledForeground, var(--vscode-descriptionForeground));
+  --chevron: var(--vscode-icon-foreground, var(--vscode-descriptionForeground));
+  --fx-mini: var(--vscode-descriptionForeground);
+  --hover: var(--vscode-list-hoverBackground);
+  --well: color-mix(in srgb, var(--vscode-foreground) 9%, transparent);
+  --seg-on-bg: var(--vscode-list-activeSelectionBackground, var(--vscode-button-background));
+  --seg-on-ink: var(--vscode-list-activeSelectionForeground, var(--vscode-button-foreground));
+  --stage: color-mix(in srgb, var(--vscode-editor-background), var(--vscode-foreground) 7%);
+  --crumb-hover: var(--vscode-list-hoverBackground);
+  --tag-ink: var(--vscode-symbolIcon-classForeground, var(--vscode-textLink-foreground));
+  --hint: var(--vscode-symbolIcon-variableForeground, var(--vscode-descriptionForeground));
+  --bar-bg: var(--vscode-editorGroupHeader-tabsBackground, var(--vscode-sideBar-background));
+  --bar-ink: var(--vscode-foreground);
+  --bar-faint: var(--vscode-descriptionForeground);
+  --bar-line: var(--vscode-input-border, var(--vscode-contrastBorder, #8888));
+  --bar-sep: var(--vscode-panel-border, #8884);
+  --bar-warn: var(--vscode-editorWarning-foreground);
+  --bar-error: var(--vscode-errorForeground);
+  --bar-accent: var(--vscode-textLink-foreground);
+  --warn-bg: var(--vscode-inputValidation-warningBackground);
+  --warn-line: var(--vscode-inputValidation-warningBorder);
+  --warn-btn: var(--vscode-inputValidation-warningBorder);
+  --info-bg: var(--vscode-inputValidation-infoBackground);
+  --info-line: var(--vscode-inputValidation-infoBorder);
+  --info-ink: var(--vscode-foreground);
+  --error-bg: var(--vscode-inputValidation-errorBackground);
+  --error-ink: var(--vscode-errorForeground);
+  --lock-bg: color-mix(in srgb, var(--vscode-errorForeground) 10%, transparent);
+  --lock-ink: var(--vscode-errorForeground);
+  --ok-ink: var(--vscode-testing-iconPassed, var(--vscode-foreground));
+  --ok-line: color-mix(in srgb, var(--vscode-testing-iconPassed, var(--vscode-foreground)) 40%, transparent);
+  font-family: var(--vscode-font-family);
+  accent-color: var(--vscode-button-background);
+}
+:root[data-host="vscode"][data-theme="dark"] { color-scheme: dark; }
+:root[data-host="vscode"] .bar { border-bottom: 1px solid var(--line); }
+:root[data-host="vscode"][data-contrast="high"] .bar { border-bottom-color: var(--vscode-contrastBorder); }
+:root[data-host="vscode"] ::-webkit-scrollbar { width: 10px; height: 10px; }
+:root[data-host="vscode"] ::-webkit-scrollbar-track, :root[data-host="vscode"] ::-webkit-scrollbar-corner { background: transparent; }
+:root[data-host="vscode"] ::-webkit-scrollbar-thumb { background: var(--vscode-scrollbarSlider-background); }
+:root[data-host="vscode"] ::-webkit-scrollbar-thumb:hover { background: var(--vscode-scrollbarSlider-hoverBackground); }
+:root[data-host="vscode"] ::-webkit-scrollbar-thumb:active { background: var(--vscode-scrollbarSlider-activeBackground); }
+
+/* Fields take the editor's colors (no weight of their own: any rule for one wins). */
+:where(input:not([type=range], [type=checkbox], [type=radio], [type=color]), textarea, select) { background-color: var(--surface); color: var(--ink); }
+* { box-sizing: border-box; }
+body { margin: 0; }
+button { font: inherit; color: inherit; }
+code { font-family: ui-monospace, Consolas, monospace; font-size: 12px; }
+.muted { color: var(--muted); }
+
+.app { height: 100vh; display: flex; flex-direction: column; }
+
+.bar { display: flex; gap: 16px; align-items: center; padding: 8px 16px; background: var(--bar-bg); color: var(--bar-ink); }
+.brand { display: inline-flex; align-items: center; gap: 7px; font: 700 15px "Space Grotesk", Inter, sans-serif; letter-spacing: -0.01em; color: var(--bar-ink); text-decoration: none; white-space: nowrap; }
+.brand .mark { color: var(--orange); }
+.brand:hover { opacity: 0.85; }
+.brand em { font-style: normal; color: var(--orange); }
+.status { margin-left: auto; white-space: nowrap; color: var(--bar-faint); }
+.open-bar { display: flex; gap: 6px; flex: 1; max-width: 860px; }
+.open-bar form { display: flex; gap: 6px; flex: 1; min-width: 0; }
+.open-bar input { flex: 1; min-width: 0; padding: 6px 10px; border-radius: 6px; border: 1px solid #333; background: #161616; color: var(--paper); font: 12px ui-monospace, Consolas, monospace; }
+.open-bar input:focus { outline: 2px solid var(--orange); outline-offset: -1px; }
+button.primary, button.ghost { padding: 6px 14px; border-radius: 6px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+button.primary { border: 1px solid var(--accent); background: var(--accent); color: var(--on-accent); }
+button.primary:hover { background: var(--accent-hover); }
+button.ghost { border: 1px solid var(--bar-line); background: transparent; color: inherit; }
+button.ghost:hover { border-color: var(--accent); }
+button:disabled { opacity: 0.5; cursor: default; }
+.bar button.ghost { color: var(--bar-ink); }
+kbd { margin-left: 6px; padding: 0 5px; border-radius: 4px; background: color-mix(in srgb, currentColor 13%, transparent); font: 600 10px/1.6 ui-monospace, Consolas, monospace; }
+.small { font-size: 12px; }
+
+.error { padding: 8px 16px; background: var(--error-bg); color: var(--error-ink); border-bottom: 1px solid var(--accent-line); }
+
+.welcome { max-width: 640px; margin: 12vh auto 0; padding: 0 16px; }
+.welcome .kicker { margin: 0 0 10px; font: 600 11px/1 ui-monospace, Consolas, monospace; letter-spacing: 0.14em; text-transform: uppercase; color: var(--orange); }
+.welcome h1 { font: 700 44px/0.95 "Space Grotesk", Inter, sans-serif; letter-spacing: -0.03em; text-transform: uppercase; margin: 0 0 14px; }
+.welcome h1 span { color: var(--orange); }
+.welcome-foot { margin-top: 28px; }
+.welcome-foot a { color: var(--muted); text-decoration: none; }
+.welcome-foot a:hover { color: var(--orange); }
+.recent { list-style: none; padding: 0; margin: 0; display: grid; gap: 4px; }
+.recent button { width: 100%; display: grid; gap: 2px; text-align: left; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: #fff; cursor: pointer; }
+.recent button:hover { border-color: var(--orange); }
+.recent .path { font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.recent-name { display: flex; justify-content: space-between; gap: 12px; }
+.recent-name .muted { font-size: 11px; white-space: nowrap; }
+.welcome h3 { margin: 28px 0 8px; font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.dropzone { margin-top: 24px; padding: 28px; border: 2px dashed #cfccc2; border-radius: 12px; background: #fff8; text-align: center; }
+.dropzone-title { margin: 0 0 14px; font: 600 16px Inter, system-ui, sans-serif; }
+.dropzone-actions { display: flex; justify-content: center; gap: 8px; margin-bottom: 10px; }
+.dropzone button { padding: 9px 18px; font-size: 14px; }
+.dropzone button.ghost { border-color: #cfccc2; }
+
+.drop-overlay { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; background: #0a0a0acc; }
+.drop-card { display: grid; gap: 6px; padding: 40px 56px; border: 2px dashed var(--orange); border-radius: 16px; background: #141414; color: var(--paper); text-align: center; pointer-events: none; }
+.drop-card strong { font: 700 28px "Space Grotesk", Inter, sans-serif; text-transform: uppercase; }
+.drop-card span { color: #a9a79f; }
+
+.modal-backdrop { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; padding: 24px; background: #0a0a0a88; }
+.browser { width: min(980px, 100%); height: min(640px, 100%); display: grid; grid-template-columns: 200px minmax(0, 1fr); overflow: hidden; border-radius: 12px; background: #fff; box-shadow: 0 24px 64px #0005; }
+.places { overflow: auto; padding: 10px 8px; background: var(--panel); border-right: 1px solid var(--line); }
+.places-title { margin: 10px 8px 4px; font-size: 10px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.places button { display: block; width: 100%; padding: 6px 8px; border: 0; border-radius: 6px; background: none; text-align: left; cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.places button:hover { background: #efede6; }
+.places button.is-current { background: var(--orange-soft); color: #a3341a; font-weight: 600; }
+.listing { min-width: 0; display: grid; grid-template-rows: auto auto 1fr auto; }
+.listing-head { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+.listing-head .up, .listing-head .close { width: 28px; height: 28px; border: 1px solid var(--line); border-radius: 6px; background: #fff; cursor: pointer; }
+.path-crumbs { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; font: 12px ui-monospace, Consolas, monospace; }
+.path-crumbs button { padding: 2px 4px; border: 0; border-radius: 4px; background: none; cursor: pointer; }
+.path-crumbs button:hover { background: var(--orange-soft); }
+.path-crumbs .sep { color: var(--muted); padding: 0 1px; }
+.filter { margin: 10px 12px 6px; padding: 7px 10px; border: 1px solid var(--line); border-radius: 6px; font: inherit; }
+.filter:focus { outline: 2px solid var(--orange); outline-offset: -1px; }
+.entries { list-style: none; margin: 0; padding: 0 6px 8px; overflow: auto; }
+.entries li { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 6px; cursor: pointer; }
+.entries li.is-active { background: var(--orange-soft); }
+.entries li.html .name { font-weight: 600; }
+.entries .name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.entries .meta { color: var(--muted); font-size: 11px; white-space: nowrap; }
+.entries li.none { color: var(--muted); cursor: default; }
+.listing-foot { padding: 8px 14px; border-top: 1px solid var(--line); font-size: 11px; }
+.browser-error { margin: 4px 12px; color: #8a2a12; }
+
+.workspace { flex: 1; min-height: 0; display: grid; grid-template-columns: 280px minmax(0, 1fr) 280px; }
+.panel, .inspector { min-height: 0; overflow: auto; background: var(--panel); }
+.left { border-right: 1px solid var(--line); }
+.panel-title { position: sticky; top: 0; z-index: 1; padding: 8px 12px; background: var(--panel); border-bottom: 1px solid var(--line); font-weight: 600; font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+
+.tree { padding: 4px 0 24px; font: 12px/1.3 ui-monospace, Consolas, monospace; }
+.row { display: flex; align-items: center; gap: 4px; padding: 3px 8px; cursor: default; white-space: nowrap; }
+.row:hover, .row.is-hover { background: var(--hover); }
+.row.is-selected { background: var(--accent-soft); box-shadow: inset 2px 0 var(--accent); }
+.caret { display: grid; place-items: center; width: 14px; height: 14px; padding: 0; border: 0; background: none; color: var(--muted); cursor: pointer; flex: none; }
+.row .tag { color: var(--tag-ink); }
+.row .hint { color: var(--hint); overflow: hidden; text-overflow: ellipsis; max-width: 110px; }
+.row .preview { color: var(--muted); overflow: hidden; text-overflow: ellipsis; font-family: Inter, system-ui, sans-serif; }
+.row .lock { margin-left: auto; font-size: 11px; }
+
+.stage { min-width: 0; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: 1fr auto; background: var(--stage); }
+.canvas { position: relative; margin: 12px; overflow: hidden; border-radius: 6px; background: #fff; box-shadow: 0 1px 2px #0002, 0 8px 24px #0001; }
+.canvas iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+/* At a chosen width the canvas is the space around the page: controls may reach past the page's edge. */
+.canvas.sized { background: none; box-shadow: none; }
+.canvas.sized iframe { background: #fff; box-shadow: 0 1px 2px #0002, 0 8px 24px #0001; transform-origin: 0 0; }
+.overlay { position: absolute; inset: 0; pointer-events: none; }
+.box { position: absolute; }
+.box.hover { outline: 1.5px dashed var(--orange); outline-offset: 1px; }
+.box.selected { outline: 2px solid var(--orange); outline-offset: 1px; background: #e44d2610; }
+.chip { position: absolute; left: -2px; bottom: 100%; margin-bottom: 4px; padding: 1px 6px; border-radius: 4px; background: var(--orange); color: #fff; font: 600 11px/1.5 Inter, system-ui, sans-serif; white-space: nowrap; max-width: 420px; overflow: hidden; text-overflow: ellipsis; }
+.box.hover .chip { background: var(--tip-bg); }
+.chip.inside { bottom: auto; top: 2px; left: 2px; margin: 0; }
+.toast { position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); padding: 6px 12px; border-radius: 6px; background: var(--tip-bg); color: var(--tip-ink); font-size: 12px; max-width: 80%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.stage-foot { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 0 12px 8px; }
+/* One line, always: if the path wrapped, selecting something deep would resize the page. */
+.crumbs { display: flex; align-items: center; gap: 2px; min-width: 0; overflow: hidden; padding-top: 6px; font: 12px ui-monospace, Consolas, monospace; min-height: 30px; white-space: nowrap; }
+.crumbs > span { flex: none; }
+.crumbs > .muted { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.crumbs button { padding: 2px 6px; border: 0; border-radius: 4px; background: transparent; cursor: pointer; }
+.crumbs button:hover { background: var(--crumb-hover); }
+.crumbs button.current { background: var(--accent); color: var(--on-accent); }
+.crumbs .sep { color: var(--muted); }
+
+.inspector { border-left: 1px solid var(--line); padding: 12px 14px 24px; }
+.inspector h2 { margin: 0; font-size: 16px; }
+.inspector h3 { margin: 16px 0 6px; font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.empty-note { color: var(--muted); }
+.facts { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; margin: 10px 0; }
+.facts dt { color: var(--muted); }
+.facts dd { margin: 0; }
+.flags { display: flex; flex-wrap: wrap; gap: 4px; }
+.flag { padding: 1px 7px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); font-size: 11px; color: var(--muted); }
+.flag.ok { color: var(--ok-ink); border-color: var(--ok-line); }
+.flag.lock { color: var(--lock-ink); border-color: var(--accent-line); background: var(--lock-bg); }
+.text-preview { margin: 0; padding: 8px; border-radius: 6px; background: var(--surface); border: 1px solid var(--line); }
+.attrs { width: 100%; border-collapse: collapse; font: 11px/1.4 ui-monospace, Consolas, monospace; }
+.attrs th { text-align: left; vertical-align: top; color: var(--hint); font-weight: 400; padding: 2px 8px 2px 0; white-space: nowrap; }
+.attrs td { word-break: break-all; padding: 2px 0; }

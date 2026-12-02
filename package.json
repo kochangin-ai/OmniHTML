@@ -1,0 +1,54 @@
+{
+  "name": "omnihtml",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "workspaces": [
+    "shared",
+    "sdk",
+    "server",
+    "client",
+    "site",
+    "vscode"
+  ],
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "dev": "npm run build:sdk && node server/src/cli.ts --dev",
+    "build": "npm -w @omnihtml/sdk run build && npm -w @omnihtml/client run build && npm -w @omnihtml/site run build",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run",
+    "test:roundtrip": "vitest run tests/roundtrip.test.ts",
+    "spike": "vitest run tests/spikes",
+    "e2e": "node tests/e2e/smoke.ts",
+    "dev:site": "npm -w @omnihtml/site run dev",
+    "build:sdk": "npm -w @omnihtml/sdk run build",
+    "build:vscode": "npm -w omnihtml-vscode run build",
+    "vscode": "npm -w omnihtml-vscode run dev",
+    "start": "node server/src/cli.ts",
+    "e2e:app": "node tests/e2e/app.ts",
+    "e2e:edit": "node tests/e2e/edit.ts",
+    "e2e:live": "node tests/e2e/live.ts",
+    "e2e:media": "node tests/e2e/media.ts",
+    "e2e:power": "node tests/e2e/power.ts",
+    "e2e:shape": "node tests/e2e/shape.ts",
+    "e2e:nesting": "node tests/e2e/nesting.ts",
+    "e2e:quick": "node tests/e2e/quick.ts",
+    "e2e:width": "node tests/e2e/width.ts",
+    "e2e:sweep": "node tests/e2e/sweep.ts",
+    "e2e:samples": "node tests/e2e/samples.ts",
+    "e2e:code": "node tests/e2e/code.ts",
+    "e2e:responsive": "node tests/e2e/responsive.ts",
+    "e2e:embed": "node tests/e2e/embed.ts",
+    "e2e:changed": "node tests/e2e/changed.ts",
+    "check": "npm run typecheck && npm test && npm run build && node tests/e2e/changed.ts --local",
+    "check:all": "npm run typecheck && npm test && npm run build && node tests/e2e/changed.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.6",
+    "typescript": "^7.0.2",
+    "vitest": "^5.0.5"
+  }
+}
